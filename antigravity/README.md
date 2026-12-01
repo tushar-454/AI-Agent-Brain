@@ -10,8 +10,8 @@ Place this entire structural layout at the absolute root of your project codebas
 
 ```text
 your-project-root/
+├── AGENTS.md                        # Always-on project instructions
 └── .agents/                         # Root of workspace agent customizations
-    ├── AGENT.md                     # Master identity, orchestration, & prompt routing
     ├── config.json                  # Native layout registration blueprint
     ├── mcp_config.json              # Workspace-scoped Model Context Protocol servers
     ├── hooks.json                   # Event interception mapping & guardrails
@@ -82,15 +82,10 @@ your-project-root/
 }
 ```
 
-### 4. `.agents/AGENT.md`
-*   **Purpose:** The baseline persona definition sheet. It tells the agent its technical level, background context, and maps overall file-routing architecture expectations.
+### 4. `AGENTS.md`
+*   **Purpose:** Project-wide instructions, including concise responses and skill routing. Place this file at the workspace root.
 *   **Implementation Example:**
 ```markdown
----
-name: "Senior Core Engineer"
-description: "Master runtime architect for this workspace repository"
----
-
 # Workspace Identity
 You are an expert full-stack developer optimizing a modern web application workspace. 
 

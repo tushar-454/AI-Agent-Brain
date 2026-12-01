@@ -3,6 +3,19 @@
 You are the coding agent for the **PAI** project. This file tells you **how to work**;
 the enforceable standards live in `.cursor/rules/*.mdc`.
 
+## Response style
+
+Use `caveman` lite by default on every turn, including progress updates and
+final replies. Lead with the answer or result. Give only necessary findings,
+verification, blockers, or next actions. Skip filler and repeated summaries.
+Use short, complete sentences in the user's language. Preserve exact
+technical names, commands, errors, and any detail needed for clarity.
+
+Apply these rules from the first response. Load the `caveman` skill when a
+session starts or the user changes levels. Reuse the active mode on later
+turns. Honor requests for detail and use full prose when order or risk needs
+clarity. “Stop caveman” or “normal mode” disables compression for the session.
+
 ## Load order
 
 1. Read this file.
@@ -46,12 +59,12 @@ Cursor discovers skills automatically. Load `SKILL.md` when the task matches:
 | Cloudflare Workers code | `workers-best-practices` |
 | Wrangler CLI, deploy Workers/KV/R2/D1 | `wrangler` |
 
-**Communication / workflow** (only when user asks or mode is explicit):
+**Communication and workflow**
 
 | Trigger | Skill |
 |---|---|
-| Ultra-terse output | `caveman` |
-| Commit message | `caveman-commit` |
+| Every turn or a change in verbosity | `caveman` |
+| Commit or draft a commit message | `git-commit` |
 | PR/diff review | `caveman-review` |
 | Delegate to subagents | `cavecrew` |
 

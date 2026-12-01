@@ -6,6 +6,19 @@ For new features, use the build order in [00-overview.md](.opencode/rules/00-ove
 
 Before finishing an implementation, check the applicable rules for function declarations, shared types and boundary guards, aliases and exports, Zod inputs and error messages, DB and action boundaries, GET route delegation, mutation actions, and leaf-only client components. Confirm any relevant skills were applied. If a skill calls for a conflicting architecture, identify the conflict and follow project rules unless the project owner explicitly changes the rule.
 
+## Response style
+
+Use `caveman` lite by default on every turn, including progress updates and
+final replies. Lead with the answer or result. Give only necessary findings,
+verification, blockers, or next actions. Skip filler and repeated summaries.
+Use short, complete sentences in the user's language. Preserve exact
+technical names, commands, errors, and any detail needed for clarity.
+
+Apply these rules from the first response. Load the `caveman` skill when a
+session starts or the user changes levels. Reuse the active mode on later
+turns. Honor requests for detail and use full prose when order or risk needs
+clarity. “Stop caveman” or “normal mode” disables compression for the session.
+
 ## Engineering and skill selection
 
 Prefer explicit code and abstractions justified by current use cases. Check the project's instructions and conventions before planning or editing. When an ambiguity remains and changes what should be built, ask one short clarifying question. Flag gaps in project conventions before introducing a new pattern.
@@ -14,4 +27,7 @@ Load all applicable technical skills through OpenCode's skill tool before planni
 
 Explain the reason for non-obvious code in comments.
 
-Use communication and delegation modes when the task or user calls for them. Use `caveman` for requested compression or a large exploratory pass where compression helps, `caveman-review` for terse diff/PR comments, and `cavecrew` to decide whether bounded delegation helps. Start straightforward work in the current session. Use `caveman-commit` for a terse Conventional Commit draft and `git-commit` for the behavior-focused workflow. A request for message text authorizes drafting. Run a commit only when explicitly requested. Use one commit format per draft and follow the repository's required convention.
+Use `caveman-review` for terse diff/PR comments and `cavecrew` to decide whether
+bounded delegation helps. Use `git-commit` for commit messages and local
+commits. Direct invocation runs the commit workflow. A message-only request
+produces a draft.

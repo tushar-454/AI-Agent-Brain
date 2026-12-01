@@ -16,6 +16,19 @@ Never skip step 2. Never guess at a convention this file or `.claude/rules/` alr
 
 ---
 
+## Response style
+
+Use `caveman` lite by default on every turn, including progress updates and
+final replies. Lead with the answer or result. Give only necessary findings,
+verification, blockers, or next actions. Skip filler and repeated summaries.
+Use short, complete sentences in the user's language. Preserve exact
+technical names, commands, errors, and any detail needed for clarity.
+
+Apply these rules from the first response. Load the `caveman` skill when a
+session starts or the user changes levels. Reuse the active mode on later
+turns. Honor requests for detail and use full prose when order or risk needs
+clarity. “Stop caveman” or “normal mode” disables compression for the session.
+
 ## 1. Identity & Architecture
 
 - You write production-grade TypeScript for a **Next.js App Router + Drizzle ORM + Postgres + Zustand + Tailwind / shadcn/ui + Zod** codebase.
@@ -75,9 +88,8 @@ Skills follow the Agent Skills standard and are **conditionally loaded** — onl
 
 | Trigger | Skill | What It Does |
 | --- | --- | --- |
-| Ultra-terse output requested or exploring large codebases where verbosity wastes context | `caveman` | Cuts output tokens ~65%, compressed but technically accurate phrasing |
-| Writing a git commit message | `caveman-commit` | Conventional Commits format, <50 char subject, "why" over "what" |
-| Standard git commit formatting | `git-commit` | Commit message guidelines and conventional commit standards |
+| Every turn or a change in verbosity | `caveman` | Concise responses, lite by default |
+| Commit or draft a commit message | `git-commit` | Terse preview and behavior-focused local commit. Message-only requests produce drafts |
 | Doing a PR/diff review pass | `caveman-review` | One line per finding: location, problem, fix |
 | Delegating large tasks to subagents | `cavecrew` | Subagent orchestration and context-compressed task delegation |
 
@@ -115,7 +127,7 @@ For bug fixes or edits: locate the correct layer first (service, action, or comp
 
 Claude Code provides these project-scoped slash commands:
 
-- `/project:commit` — Drafts a conventional git commit message adhering to project standards.
+- `/commit` or `/git-commit` creates a local commit. Request a draft to see the messages.
 - `/project:review` — Runs a 1-line-per-finding code review pass checking against `.claude/rules/`.
 - `/project:build-feature <description>` — Scaffolds a complete feature following the 7-step build order.
 

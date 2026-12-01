@@ -1,7 +1,9 @@
 ---
-description: Run the behavior-focused staged Git commit workflow
+description: Stage current changes and create a local Git commit
 ---
 
-The user invoked the commit workflow. Load `git-commit` and follow its steps, including checking the staged diff, asking what to stage if it is empty, and verifying with `git log -1` after a commit. If the user requests a draft only, return the message. Do not push as part of this command.
+Load the `git-commit` skill and follow its workflow. This invocation authorizes
+a local commit even with no arguments. Treat an explicit draft or message-only
+request as read-only.
 
 Context: $ARGUMENTS

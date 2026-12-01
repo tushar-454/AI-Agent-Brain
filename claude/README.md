@@ -47,13 +47,12 @@ your-project-root/
     │   ├── workers-best-practices/  # Cloudflare Workers anti-patterns
     │   ├── wrangler/                # Cloudflare Wrangler CLI & deployments
     │   ├── caveman/                 # Context-compressed terse communication
-    │   ├── caveman-commit/          # Concise conventional commits (<50 chars)
     │   ├── caveman-review/          # 1-line per finding code review
     │   ├── cavecrew/                # Subagent orchestration & delegation
-    │   └── git-commit/              # Standard git commit formatting
+    │   └── git-commit/              # Local commits and message drafts
     │
     └── commands/                    # Custom project slash commands (/project:*)
-        ├── commit.md                # /project:commit
+        ├── commit.md                # /commit
         ├── review.md                # /project:review
         └── build-feature.md         # /project:build-feature <feature>
 ```
@@ -173,5 +172,5 @@ flowchart TD
 | List active MCP servers | `claude mcp list` |
 | Install a new skill | `npx skills add <repo> --skill <name> -a claude-code` |
 | Update installed skills | `npx skills update` |
-| Run custom project command | `/project:commit`, `/project:review`, `/project:build-feature` |
+| Run custom project command | `/commit`, `/git-commit`, `/project:review`, `/project:build-feature` |
 | Access interactive settings | `/settings` |

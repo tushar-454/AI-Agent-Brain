@@ -1,39 +1,58 @@
 ---
 name: git-commit
-description: Write a git commit message from the staged diff and whatever context explains the change (bug report, PR, issue, review comments, measurements), Commit when explicitly requested. Use when the user asks to commit, write a behavior-focused commit message, or describe staged changes. Produces a behaviour-focused subject line and, when needed, a prose body with no type prefixes, bullets or attribution footers.
+description: Stage all current project changes and create a local Git commit when invoked or when the user asks to commit. Draft commit messages when requested. Shows a terse Conventional Commit first and keeps the behavior-focused format for the commit by default.
 ---
 
-# Git commit messages
+# Git commit
 
-Write the commit message from the diff and from any context about why the
-change was made: the problem it fixes, a linked PR or issue, review comments
-it answers, measurements taken before and after. Do not invent reasons,
-numbers or history that are not in that material. If the why is not knowable,
-write only what the diff shows.
+Use the diff and the user's context to describe what changes and why.
+Use only reasons, issue numbers, and measurements supported by the evidence.
 
 ## Workflow
 
-1. Run `git status` and `git diff --staged` to see what will be committed. If
-   nothing is staged, show the unstaged changes and ask the user what to
-   stage. Never stage files on your own judgment that look like secrets
-   (.env, credentials, keys).
-2. Collect the why from the conversation: the bug or request, linked PR or
-   issue numbers, review comments, before/after measurements. Run
-   `git log --oneline -20` to match the repository's history and to find the
-   short hash of a commit that introduced the behaviour being changed, when
-   it is relevant.
-3. Write the message following the rules below.
-4. For a draft request, return the message. If the user explicitly requests a commit, commit with a heredoc so the formatting survives:
+1. A direct invocation of this skill or the project commit command, even with
+   no arguments, authorizes a local commit of all current changes in the
+   repository. An explicit request to commit does the same. Honor any narrower
+   scope the user specifies. A message-only or draft request is read-only.
+2. Find the repository root with `git rev-parse --show-toplevel` and run Git
+   commands from there, even if invoked from a subdirectory. Inspect
+   `git status --short --untracked-files=all`. For an unqualified commit, stage
+   all current tracked updates, deletions, and non-ignored new files with
+   `git add .`. For a staged-only request, keep the index as supplied. For
+   named paths, stage only those paths and preserve unrelated staged changes.
+   Before staging or committing, pause if the commit would include known
+   credentials or finish an in-progress merge, rebase, or cherry-pick outside
+   the request. Report an empty change set without creating an empty commit.
+3. Review `git diff --cached` for the staged commit. For named paths, scope
+   the diff to those paths. For a draft, use the requested diff or scope.
+   Otherwise, use the staged diff when available or inspect the current
+   changes, including relevant new files.
+   Check recent Git history for message conventions when available. An
+   unborn branch can still be committed.
+4. Show the terse Conventional Commit draft first. Then show the
+   behavior-focused version. Commit with the behavior-focused version by
+   default, honoring any format the user requests or the repository requires.
+   For a draft-only request, return both versions in that order unless one
+   format was requested.
+5. Create one local commit. Pass the selected message literally to
+   `git commit -F -`, using a single-quoted heredoc delimiter that is absent
+   from the message. For a commit limited to named paths, use
+   `git commit --only -F - -- <paths>` to keep unrelated staged changes out.
+   Keep hooks enabled. If a Git command fails, report the blocking error
+   and any remaining staged changes. Never push in this workflow.
+6. Verify the commit with `git log -1` and check `git status --short`. Report
+   the short hash, subject, and any remaining changes. Avoid repeating the
+   full commit body in the status report if it was already shown.
 
-   ```sh
-   git commit -F - <<'EOF'
-   Subject line here
+## Terse Conventional Commit
 
-   Body paragraph here.
-   EOF
-   ```
-
-5. After committing, run `git log -1` to confirm the commit landed. Do not push unless asked.
+- Use `<type>(<scope>): <imperative summary>`. Scope is optional. Choose a
+  meaningful type such as `feat`, `fix`, `docs`, `refactor`, `test`, or `chore`.
+- Aim for 50 characters and keep the subject within 72. Use no trailing
+  period. Example: `fix(auth): reject expired sessions`.
+- Add a short body for non-obvious reasons, breaking changes, security fixes,
+  migrations, or reverts. Wrap at 72 characters and include real issue
+  references when useful.
 
 ## Subject line
 
@@ -69,8 +88,6 @@ write only what the diff shows.
   tense, new behaviour in present tense.
 - Explain the non-obvious choices: why this design and not the obvious one,
   what constraint forced a detail, why a value is what it is.
-- Say what deliberately stays the same or still takes the old path, so the
-  reader knows where the change stops.
 - Give measurements as plain before -> after pairs with their conditions:
   "First request in dev, median of 3: 365 -> 26 ms."
 - State what an operator must do: a migration to apply before deploy, a
@@ -82,8 +99,8 @@ write only what the diff shows.
 
 ## Voice
 
-- Concrete nouns and verbs. No em-dashes. Parentheses only to cite a source
-  or location. A colon introduces a list inside a sentence.
+- Use concrete nouns and verbs. Use parentheses only to cite a source or
+  location.
 - File paths, functions, columns and env vars appear inline as plain text
   without backticks; a shell command may use backticks.
 - No filler ("in order to", "as part of this change", "it is worth noting"),
