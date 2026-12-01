@@ -1,23 +1,208 @@
 # AI Agent Brain
 
-Project templates for OpenCode, Claude Code, Cursor, and Google Antigravity.
-Use the template for the harness you run. The project instructions set the
-engineering standards. Specialists load relevant skills as needed.
+AI Agent Brain installs a complete, project-local coding agent setup in an
+existing software project. It gives the primary agent engineering rules,
+specialists to delegate to, and skills for recurring work. Each harness uses
+the same repository templates that are available for manual installation.
 
-## Install or update
+## Install into an existing project
 
-Copy the contents of one harness directory into the target project root,
-including dot directories. Merge project instruction, setting, and MCP files
-with any existing project configuration. Keep local changes and approval
-settings. Open a fresh session from that root after updating. These templates
-use project configuration and require no global install.
+Use a maintained Node.js release from **22 onward** and npm with `npx`. Open a
+terminal in the project folder that contains a readable, regular
+`package.json`. The installer uses that directory and preserves its manifest,
+package-manager lockfile, and source files.
 
-| Harness | Entry and agent discovery | Target tested or inspected |
+Once the package is published, run:
+
+```bash
+cd existing-project
+npx ai-agent-brain
+```
+
+Select your harness with the arrow keys and press Enter. Agent Brain asks one
+question in a conflict-free installation. npm may first ask you to approve
+downloading the package. [npx execution](https://docs.npmjs.com/cli/v11/commands/npx/)
+
+```text
+AI Agent Brain
+◆ Existing project detected: my-project (npm)
+◆ Which coding harness do you use?
+  ● OpenCode
+  ○ Claude Code
+  ○ Cursor
+  ○ Google Antigravity
+```
+
+Press Ctrl+C to cancel the prompt. The installer reports the configuration it
+found, the number of files it added, and how to open your harness. Install and
+authenticate the harness separately. Any account, subscription, and billing
+settings belong to that harness. Claude Code's specialist permission hooks
+require an executable named `python3` on PATH with Python 3.9 or newer.
+
+The installer is designed for Linux, WSL, macOS, and Windows. The project
+folder and its configuration directories must share a filesystem that supports
+hard links, such as standard local ext4, APFS, or NTFS volumes.
+
+### CLI options
+
+```bash
+npx ai-agent-brain@latest
+npx ai-agent-brain --harness opencode
+npx ai-agent-brain --harness claude --dry-run
+npx ai-agent-brain --help
+npx ai-agent-brain --version
+```
+
+Use `--harness opencode|claude|cursor|antigravity` to bypass selection.
+Non-interactive runs require it. A dry run validates the project and package,
+then reports new files, identical files, and conflicts without writing. A
+blocked plan or invalid invocation exits with status 1. Help and version work
+from any directory.
+
+### What gets installed
+
+Paths are relative to the project root. A directory includes its bundled
+agents, rules, skills, and any applicable commands, hooks, or resources.
+The shipped instructions retain the original PAI project's engineering
+conventions for Next.js, TypeScript, Drizzle, Postgres, Zustand, Tailwind, and
+shadcn. Review those conventions against your project before starting a session.
+
+| Harness | Installed paths | Start a session |
 | --- | --- | --- |
-| OpenCode | `AGENTS.md`, `.opencode/agents/*.md`, models in `.opencode/opencode.json` | CLI 2.4.3 |
-| Claude Code | `CLAUDE.md`, `.claude/agents/*.md`, project hooks in `.claude/hooks/` | CLI 2.1.331. The permission hook needs Python 3 on PATH. |
-| Cursor | `AGENTS.md`, `.cursor/agents/*.md` | Editor 3.27.22. This is a local Agent configuration. |
-| Antigravity | `AGENTS.md`, `.agents/agents/*.md` | CLI 1.5.18 and the documented App layout. |
+| OpenCode | `AGENTS.md`, `.opencode/` with `.opencode/opencode.json`, `skills-lock.json` | Run `opencode` from the project root |
+| Claude Code | `AGENTS.md`, `CLAUDE.md`, `.mcp.json`, `.claude/` with `settings.json`, `mcp.json` and the Python hook, `skills-lock.json` | Run `claude` in the project and review the workspace trust prompt |
+| Cursor | `AGENTS.md`, `.cursor/` with rules, agents, skills, and `mcp.json`, `skills-lock.json` | Open the project in Cursor and start an Agent session |
+| Google Antigravity | `AGENTS.md`, `.agents/` with rules, agents, skills, and `mcp_config.json`, `skills-lock.json` | Open the project in Antigravity or run `agy` from its root |
+
+See the native documentation for project discovery.
+[OpenCode](https://opencode.ai/docs/config/) ·
+[Claude Code](https://code.claude.com/docs/en/settings) ·
+[Cursor](https://prod.cursor.com/docs/cli/using) ·
+[Antigravity](https://antigravity.google/docs/customization-discovery/)
+
+The original templates were tested or inspected against OpenCode CLI 2.4.3,
+Claude Code CLI 2.1.331, Cursor Editor 3.27.22, and Antigravity CLI 1.5.18 and
+the documented Antigravity App layout.
+
+| Specialist | Responsibility |
+| --- | --- |
+| Architect | Defines system boundaries, contracts, and migration order |
+| UI/UX | Implements interface, accessibility, and interaction changes |
+| Backend | Implements service, data, auth, and integration changes |
+| Debugger | Reproduces failures and identifies their causes |
+| Reviewer | Reviews correctness, security, and regression risks |
+| Verifier | Runs scoped local checks and reports results |
+
+Caveman Lite is the default response style. Cavecrew supplies scoped
+delegation and handoff guidance, and the Git Commit skill supplies the existing
+local commit workflow. The installer copies those instructions for use in the
+harness.
+
+### Reinstall and resolve conflicts
+
+Identical files are skipped. A different file, incompatible file type,
+symbolic link, or competing OpenCode settings path blocks the entire install
+before files are written. This includes edits made by the project, a shared
+`AGENTS.md`, and an existing `skills-lock.json`. Keep a backup of each
+conflict, review and reconcile it manually, and either move the conflicting
+path aside before rerunning or finish installation using the manual method.
+For a project with more than one harness, reconcile shared instructions and
+skill provenance as part of that manual review.
+
+The installer verifies the bundled assets before writing, stages complete
+files, and publishes them without overwriting existing paths. On a handled
+error or interrupt, it rolls back its own files and empty directories where
+possible and reports paths that need attention. An abrupt interruption can
+leave `.ai-agent-brain-installing/` in the project root. If that happens, check
+that no installer is running, review the staged and installed files, and move
+the leftover staging directory out of the project before retrying. Avoid
+editing configuration paths while installation is running.
+
+## Manage skills
+
+The bundled skills are available as soon as the selected harness loads its
+project folder. Installation uses the bundled snapshot and performs no
+Skills CLI downloads or updates. Each checked-in `skills-lock.json` is a
+legacy version 1 Skills CLI lock with upstream source, path, and hash
+information for 13 of the 16 skills. The supplied hashes are upstream metadata
+and may differ from customized bundles. `git-commit`,
+`production-auth-architecture`, and `production-stripe-billing` are bundled
+outside the lock, alongside any local project skills you add yourself.
+
+```bash
+npx skills list
+npx skills find
+npx skills check
+npx skills update --project <upstream-skill-name>
+npx skills add owner/repo --agent opencode
+```
+
+Select the relevant Skills CLI agent ID from `opencode`, `claude-code`,
+`cursor`, and `antigravity`. The Skills CLI may use a shared
+`.agents/skills/` location, so compare its listing with the bundle's native
+skills directory and your harness's skill picker. Adding a skill with the
+same name as a bundled one can lead to duplicate discoveries or overrides.
+
+Use selective updates only for upstream-managed skills you have reviewed in
+a separate checkout. Preserve the custom Caveman Lite, Cavecrew,
+Caveman Review, Git Commit, and other modified copies. Treat an unverified
+bundled copy as customized until you have compared it with upstream. The
+untracked local skills do not participate in upstream updates.
+
+Skills CLI's upstream restoration command is:
+
+```bash
+npx skills experimental_install --agent opencode
+```
+
+Run that command in a scratch project or disposable checkout when you want to
+compare or restore upstream skills. It can fetch different bytes for locally
+modified skills, create shared copies or links, and does not re-create the
+exact Agent Brain bundle. Use the matching Agent Brain package version for
+the original bundle. Keep project lockfile changes under review.
+[Skills CLI command reference](https://github.com/vercel-labs/skills/blob/v1.9.1/docs/commands.md) ·
+[Agent IDs and paths](https://github.com/vercel-labs/skills/blob/main/docs/agents.md) ·
+[Skills directory](https://skills.sh/)
+
+## Develop and test
+
+```bash
+npm ci
+npm run typecheck
+npm test
+npm run validate:package
+npm pack --dry-run
+npm pack
+```
+
+`src/cli.ts` handles prompts and command options. A typed registry declares the
+four template layouts. Project validation, template inventory, and
+filesystem planning and installation live in their own modules. The build
+compiles the executable and creates a path and content inventory from the
+existing harness directories. The npm package ships those original template
+paths and a single runtime dependency, `@clack/prompts`.
+
+The installer tests use isolated project fixtures. Package validation packs a
+real tarball, installs it with production dependencies, and checks all four
+harnesses through `npx`. npm uses its cache when possible and fetches missing
+entries from the registry. With a fully populated cache, run
+`npm --offline run validate:package` to check without registry access.
+To try the exact artifact yourself, open a scratch directory with a
+`package.json` and run:
+
+```bash
+npx --yes --package=/absolute/path/ai-agent-brain-0.1.0.tgz ai-agent-brain
+```
+
+### Manual installation and older templates
+
+Copy the paths from the table for one harness, including its dot directory
+and any root dotfiles. Review overlapping instructions, settings, MCP
+configuration, and lockfiles before combining them. Keep your local changes
+and approval settings, then open a fresh harness session. Existing
+harness guides remain available in the repository.
+[Claude Code](https://github.com/tushar-454/AI-Agent-Brain/tree/main/claude) ·
+[Google Antigravity](https://github.com/tushar-454/AI-Agent-Brain/tree/main/antigravity)
 
 When updating the old OpenCode template, remove the obsolete
 `cavecrew-builder.md`, `cavecrew-investigator.md`, and `cavecrew-reviewer.md`
@@ -153,3 +338,37 @@ and paid usage were outside the no-inference validation.
 - **Claude Code** Open `/agents` in a trusted project. Check aliases in `/model`. The Agent SDK initialization response can list discovery without a model turn.
 - **Cursor** Inspect the project agent picker in the editor. If its separate CLI is installed, `agent models` lists the account catalog.
 - **Antigravity** Open `/agents` or App Customizations. Use `agy agents` and `agy models` where available in the signed-in CLI.
+
+
+## Publish to npm
+
+The repository has no root license and the npm metadata is currently
+`UNLICENSED`. Before a public release, choose a license for the original
+code and verify redistribution terms for each bundled skill and resource.
+Retain required attribution and notices, including the bundled
+frontend-design license. Skills lockfiles record provenance and hashes.
+They do not establish redistribution rights.
+[GitHub licensing guidance](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/licensing-a-repository) ·
+[npm license metadata](https://docs.npmjs.com/cli/v11/configuring-npm/package-json/#license)
+
+After setting release licensing and confirming access to the package name,
+build and inspect the release tarball, then publish that exact file:
+
+```bash
+npm view ai-agent-brain --registry=https://registry.npmjs.org
+npm ci
+npm run typecheck
+npm test
+npm run validate:package
+npm pack --dry-run
+npm pack
+npm login
+npm publish ./ai-agent-brain-0.1.0.tgz --access public
+```
+
+A registry 404 means the package currently has no public listing. If the name
+is taken before release, choose an available scope and update the package and
+installation instructions before publishing.
+[npm pack](https://docs.npmjs.com/cli/v11/commands/npm-pack/) ·
+[npx execution](https://docs.npmjs.com/cli/v11/commands/npx/) ·
+[npm publish](https://docs.npmjs.com/cli/v11/commands/npm-publish/)

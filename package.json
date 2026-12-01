@@ -1,0 +1,55 @@
+{
+  "name": "ai-agent-brain",
+  "version": "0.1.0",
+  "description": "Install project-local coding agent instructions, specialists, and skills for OpenCode, Claude Code, Cursor, or Google Antigravity.",
+  "type": "module",
+  "bin": {
+    "ai-agent-brain": "dist/cli.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tushar-454/AI-Agent-Brain.git"
+  },
+  "homepage": "https://github.com/tushar-454/AI-Agent-Brain#readme",
+  "bugs": {
+    "url": "https://github.com/tushar-454/AI-Agent-Brain/issues"
+  },
+  "keywords": ["cli", "agent-skills", "opencode", "claude-code", "cursor", "antigravity"],
+  "license": "UNLICENSED",
+  "engines": {
+    "node": ">=22"
+  },
+  "files": [
+    "NOTICE*",
+    "dist/*.js",
+    "dist/template-inventory.json",
+    "opencode/AGENTS.md",
+    "opencode/.opencode/",
+    "opencode/skills-lock.json",
+    "claude/AGENTS.md",
+    "claude/CLAUDE.md",
+    "claude/.claude/",
+    "claude/.mcp.json",
+    "claude/skills-lock.json",
+    "cursor/AGENTS.md",
+    "cursor/.cursor/",
+    "cursor/skills-lock.json",
+    "antigravity/AGENTS.md",
+    "antigravity/.agents/",
+    "antigravity/skills-lock.json"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json && node scripts/build-inventory.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "npm run build && node --test tests/installer.test.mjs",
+    "validate:package": "node --test tests/package.test.mjs",
+    "prepack": "npm run build"
+  },
+  "dependencies": {
+    "@clack/prompts": "1.9.0"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.7",
+    "typescript": "7.0.2"
+  }
+}
