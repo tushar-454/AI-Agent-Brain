@@ -53,5 +53,51 @@
       "resource": "*",
       "effect": "ask"
     }
-  ]
+  ],
+  "experimental": {
+    "subagent_depth": 2
+  },
+  "agents": {
+    "architect": {
+      "model": "opencode/beam-free#medium"
+    },
+    "ui-ux": {
+      "model": "opencode/mimo-v2.6-flash-free"
+    },
+    "backend": {
+      "model": "opencode/beam-free#medium"
+    },
+    "debugger": {
+      "model": "opencode/beam-free#medium"
+    },
+    "reviewer": {
+      "model": "opencode/beam-free#medium"
+    },
+    "verifier": {
+      "model": "opencode/hy4-flash-free#none"
+    },
+    "explore": {
+      "model": "opencode/hy4-flash-free#none",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "shell",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "external_directory",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "general": {
+      "model": "opencode/mimo-v2.6-flash-free"
+    }
+  }
 }

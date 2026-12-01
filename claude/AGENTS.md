@@ -10,6 +10,8 @@ the enforceable standards live in `CLAUDE.md` and `.claude/rules/*.md`.
 3. Skills in `.claude/skills/` are loaded on demand — check the routing table in `CLAUDE.md`.
 4. MCP tools from `.mcp.json` when the task needs external tooling.
 
+Follow the delegation and verification policy in `CLAUDE.md`.
+
 **If a rule and a skill conflict, rules win.**
 
 ---

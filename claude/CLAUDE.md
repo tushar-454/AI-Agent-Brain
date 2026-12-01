@@ -29,6 +29,42 @@ session starts or the user changes levels. Reuse the active mode on later
 turns. Honor requests for detail and use full prose when order or risk needs
 clarity. “Stop caveman” or “normal mode” disables compression for the session.
 
+## Delegation and verification
+
+The primary owns the plan, file ownership, integration, checks, and final result.
+Specialists receiving an assignment follow their own tool and delegation limits.
+
+- Handle trivial changes and single cheap checks directly. For small work, use
+  at most one specialist when it adds value. For medium work, use one or two
+  when they reduce rework or isolate substantial output.
+- Use the built-in discovery or general-purpose agent for a focused lookup or
+  generic task when available. Use `architect` for cross-layer designs, contracts,
+  and risky migrations. Use `ui-ux` for substantial interface work, `backend` for
+  substantial service work, and `debugger` for unclear or persistent failures.
+- Route routine formatting, type checks, lint, tests, builds, and other required
+  checks to `verifier` when batching or isolating logs helps. For substantial,
+  high-risk, or explicitly requested reviews, use independent `reviewer` with the
+  diff, matching check evidence, and relevant constraints. Keep review and
+  verification independent of implementation when risk warrants it.
+- Delegate a focused brief with objective, workspace, owned paths, contracts,
+  constraints, required checks, and expected report. Include relevant rules and
+  skill names. Share findings and contracts instead of forwarding whole threads.
+  Keep at most three active specialist tasks, including children. Run in parallel
+  only for independent work with disjoint write ownership and nonconflicting
+  checks. Establish contracts first and verify integrated changes in place.
+- Reuse checks only for the same workspace state and scope. Fix simple failures
+  in the responsible session. Route unclear failures to `debugger` through the
+  primary. Run required checks directly if delegation, permissions, or the
+  assigned model cannot complete them. Report any checks still unavailable.
+
+Use the Agent tool with built-in `Explore` or `general-purpose` as needed.
+`architect` may start `Explore`. `ui-ux`, `backend`, `debugger`, and
+`reviewer` can start `Explore` or `verifier`. `verifier` is terminal.
+Use the role's configured model. Reserve Agent's high-effort override for
+genuinely complex design, diagnosis, or critical review. Prefer a foreground
+check when it needs interactive permission. If hooks are unavailable, use
+parent-mediated handoffs with explicit scope.
+
 ## 1. Identity & Architecture
 
 - You write production-grade TypeScript for a **Next.js App Router + Drizzle ORM + Postgres + Zustand + Tailwind / shadcn/ui + Zod** codebase.
@@ -91,7 +127,7 @@ Skills follow the Agent Skills standard and are **conditionally loaded** — onl
 | Every turn or a change in verbosity | `caveman` | Concise responses, lite by default |
 | Commit or draft a commit message | `git-commit` | Terse preview and behavior-focused local commit. Message-only requests produce drafts |
 | Doing a PR/diff review pass | `caveman-review` | One line per finding: location, problem, fix |
-| Delegating large tasks to subagents | `cavecrew` | Subagent orchestration and context-compressed task delegation |
+| Delegating large tasks to subagents | `cavecrew` | Optional delegation recipes and compact handoffs |
 
 ---
 
@@ -128,7 +164,7 @@ For bug fixes or edits: locate the correct layer first (service, action, or comp
 Claude Code provides these project-scoped slash commands:
 
 - `/commit` or `/git-commit` creates a local commit. Request a draft to see the messages.
-- `/project:review` — Runs a 1-line-per-finding code review pass checking against `.claude/rules/`.
+- `/project:review` delegates a scoped, one-line-per-finding review against project rules when Reviewer is available.
 - `/project:build-feature <description>` — Scaffolds a complete feature following the 7-step build order.
 
 ---

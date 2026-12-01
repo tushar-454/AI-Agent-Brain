@@ -20,7 +20,7 @@ alwaysApply: true
 ## Formatting & Linting
 
 - Prettier + ESLint enforced. 2-space indentation, double quotes, semicolons required, trailing commas on multiline.
-- No unused imports/variables — must be caught by lint.
+- No unused imports/variables — must be caught by lint. Use the project delegation policy for check execution.
 
 ## Environment & Secrets
 

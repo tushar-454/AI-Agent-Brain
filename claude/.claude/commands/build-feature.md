@@ -13,3 +13,8 @@ Implementation sequence:
 7. `components/` — UI components with `"use client"` pushed to leaf components only
 
 Check every rule in `.claude/rules/` before writing any file.
+
+Follow the delegation and verification policy in `CLAUDE.md`. For cross-layer work,
+settle contracts before any parallel implementation. Preserve the order above
+for dependent changes. Run required checks through Verifier when useful and
+integrate and verify the final workspace before handoff.

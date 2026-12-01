@@ -1,4 +1,6 @@
-Perform a concise code and diff review on the specified changes or unstaged diffs:
+Use the independent `reviewer` subagent on the requested scope or unstaged
+diff. Supply available evidence and the requirements below. Review directly
+if delegation is unavailable.
 
 1. Follow the one-line-per-finding format:
    - `<filepath>:<line> — <problem> — <fix>`

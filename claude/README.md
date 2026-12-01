@@ -1,5 +1,7 @@
 # Anthropic Claude Code Agent Workspace Specification
 
+See the [repo guide](../README.md) for the six project specialists, model routing, permissions, and installation.
+
 This document provides the definitive file and directory blueprint for configuring agentic development parameters, modular rules, skills, MCP servers, and security policies for **Claude Code** (Anthropic's official agentic CLI and developer harness).
 
 ---
@@ -19,6 +21,8 @@ your-project-root/
     ├── settings.json                # Project-level permissions, safety boundaries & hooks
     ├── mcp.json                     # Secondary MCP fallback configuration
     │
+    ├── agents/                      # Six project specialists
+    ├── hooks/                       # Specialist permission hook
     ├── rules/                       # Modular project rules (.md files)
     │   ├── 00-overview.md           # Stack, service architecture & 7-step build order
     │   ├── 01-folder-structure.md   # Type-based directory placement

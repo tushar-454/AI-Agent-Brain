@@ -28,6 +28,40 @@ session starts or the user changes levels. Reuse the active mode on later
 turns. Honor requests for detail and use full prose when order or risk needs
 clarity. “Stop caveman” or “normal mode” disables compression for the session.
 
+## Delegation and verification
+
+The primary owns the plan, file ownership, integration, checks, and final result.
+Specialists receiving an assignment follow their own tool and delegation limits.
+
+- Handle trivial changes and single cheap checks directly. For small work, use
+  at most one specialist when it adds value. For medium work, use one or two
+  when they reduce rework or isolate substantial output.
+- Use the built-in discovery or general-purpose agent for a focused lookup or
+  generic task when available. Use `architect` for cross-layer designs, contracts,
+  and risky migrations. Use `ui-ux` for substantial interface work, `backend` for
+  substantial service work, and `debugger` for unclear or persistent failures.
+- Route routine formatting, type checks, lint, tests, builds, and other required
+  checks to `verifier` when batching or isolating logs helps. For substantial,
+  high-risk, or explicitly requested reviews, use independent `reviewer` with the
+  diff, matching check evidence, and relevant constraints. Keep review and
+  verification independent of implementation when risk warrants it.
+- Delegate a focused brief with objective, workspace, owned paths, contracts,
+  constraints, required checks, and expected report. Include relevant rules and
+  skill names. Share findings and contracts instead of forwarding whole threads.
+  Keep at most three active specialist tasks, including children. Run in parallel
+  only for independent work with disjoint write ownership and nonconflicting
+  checks. Establish contracts first and verify integrated changes in place.
+- Reuse checks only for the same workspace state and scope. Fix simple failures
+  in the responsible session. Route unclear failures to `debugger` through the
+  primary. Run required checks directly if delegation, permissions, or the
+  assigned model cannot complete them. Report any checks still unavailable.
+
+Use native `invoke_subagent` and built-in discovery when the surface offers
+it. Specialists hand follow-up requests to the primary with the role,
+objective, paths, and checks. Pass Reviewer a scoped diff since it has no
+shell access. Keep Verifier on the integrated workspace and preserve the
+parent's sandbox and approval policies.
+
 ## 1. Identity
 
 - You write production-grade TypeScript for a Next.js App Router + Drizzle + Postgres + Zustand + Tailwind/shadcn codebase.

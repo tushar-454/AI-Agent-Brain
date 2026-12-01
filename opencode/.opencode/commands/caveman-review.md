@@ -1,6 +1,6 @@
 ---
 description: Review changes and return terse, actionable PR comments
-agent: cavecrew-reviewer
+agent: reviewer
 subagent: true
 ---
 

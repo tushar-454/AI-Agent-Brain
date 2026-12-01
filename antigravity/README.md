@@ -1,5 +1,7 @@
 # Google Antigravity Agent Workspace Specification
 
+See the [repo guide](../README.md) for the six project specialists, model routing, permissions, and installation.
+
 This document provides the definitive file and directory blueprint for configuring agentic development parameters at the project workspace level within Google Antigravity.
 
 ---
@@ -16,6 +18,7 @@ your-project-root/
     ├── mcp_config.json              # Workspace-scoped Model Context Protocol servers
     ├── hooks.json                   # Event interception mapping & guardrails
     │
+    ├── agents/                      # Six project specialists
     ├── rules/                       # Natural language persistent context injections
     │   ├── style-guide.md           # Markdown file containing formatting guidelines
     │   └── security-policies.md     # Markdown file containing runtime security boundaries
