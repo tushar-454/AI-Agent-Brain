@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import { spawn, spawnSync } from 'node:child_process';
-import fs, { lstat, mkdir, readFile, readdir, symlink, writeFile } from 'node:fs/promises';
+import fs, { lstat, mkdir, readFile, readdir, readlink, symlink, writeFile } from 'node:fs/promises';
 import { syncBuiltinESMExports } from 'node:module';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { install, planInstallation } from '../dist/installer.js';
+import { install, planInstallation, planReset } from '../dist/installer.js';
 import { validateProject } from '../dist/project.js';
 import { harnesses } from '../dist/registry.js';
 import { loadTemplate } from '../dist/templates.js';
@@ -100,6 +100,8 @@ test('preserves modified config, user lock entries, and another installed harnes
   const first = run(dir, '--harness', 'cursor');
   assert.equal(first.status, 1);
   assert.match(first.output, /skills-lock.json \(existing file differs\)/);
+  assert.match(first.output, /Rerun in an interactive terminal/);
+  assert.doesNotMatch(first.output, /Exit without changes/);
   assert.doesNotMatch(first.output, /Installation complete/);
   assert.deepEqual((await readdir(dir)).sort(), ['package.json', 'skills-lock.json']);
   assert.match(await readFile(join(dir, 'skills-lock.json'), 'utf8'), /my-skill/);
@@ -283,22 +285,24 @@ test('serializes overlapping installs and leaves a complete configuration', asyn
 
 const hasLinuxPty = process.platform === 'linux' && spawnSync('script', ['--version'], { encoding: 'utf8' }).status === 0;
 const shellQuote = (value) => "'" + value.replaceAll("'", "'\\''") + "'";
-function terminal(cwd, key) {
+function terminal(cwd, steps, ...args) {
   return new Promise((resolve, reject) => {
-    const child = spawn('script', ['-qec', `stty rows 30 cols 100 && ${shellQuote(process.execPath)} ${shellQuote(cliPath)}`, '/dev/null'], {
+    const command = [process.execPath, cliPath, ...args].map(shellQuote).join(' ');
+    const child = spawn('script', ['-qec', `stty rows 30 cols 100 && ${command}`, '/dev/null'], {
       cwd, env: { ...process.env, TERM: 'xterm', NO_COLOR: '1', FORCE_COLOR: '0' },
       stdio: ['pipe', 'pipe', 'pipe'],
     });
     let output = '';
-    let sent = false;
+    let index = 0;
     const timeout = setTimeout(() => {
       child.kill();
       reject(new Error(`Timed out waiting for the interactive CLI.\n${output}`));
     }, 10_000);
     child.stdout.on('data', (chunk) => {
       output += chunk;
-      if (!sent && output.includes('Google Antigravity')) {
-        sent = true;
+      const [expected, key] = steps[index] ?? [];
+      if (expected && output.includes(expected)) {
+        index++;
         child.stdin.write(key);
       }
     });
@@ -310,7 +314,7 @@ function terminal(cwd, key) {
 
 test('offers all harnesses in one interactive prompt and accepts keyboard selection', { skip: !hasLinuxPty }, async (t) => {
   const dir = await fixture(t);
-  const result = await terminal(dir, '\x1b[B\r');
+  const result = await terminal(dir, [['Google Antigravity', '\x1b[B\r']]);
   assert.equal(result.status, 0, result.output);
   for (const label of ['OpenCode', 'Claude Code', 'Cursor', 'Google Antigravity']) assert.match(result.output, new RegExp(label));
   assert.match(result.output, /Which coding harness do you use\?/);
@@ -321,9 +325,198 @@ test('offers all harnesses in one interactive prompt and accepts keyboard select
 
 test('cancels an interactive prompt without writing or reporting success', { skip: !hasLinuxPty }, async (t) => {
   const dir = await fixture(t);
-  const result = await terminal(dir, '\x03');
+  const result = await terminal(dir, [['Google Antigravity', '\x03']]);
   assert.equal(result.status, 0, result.output);
   assert.match(result.output, /Installation cancelled/);
   assert.doesNotMatch(result.output, /Installation complete/);
   assert.deepEqual(await readdir(dir), ['package.json']);
+});
+
+const conflictPrompt = 'Exit without changes';
+const resetPrompt = 'Back up these paths and start fresh?';
+const up = '\x1b[A';
+const down = '\x1b[B';
+
+async function backupDirectory(dir) {
+  const entries = (await readdir(dir)).filter((path) => path.startsWith('.ai-agent-brain-backup-'));
+  assert.equal(entries.length, 1, entries.join(', '));
+  return join(dir, entries[0]);
+}
+
+test('keeps current files through the interactive conflict menu', { skip: !hasLinuxPty }, async (t) => {
+  const dir = await fixture(t, {
+    'package.json': manifest, 'AGENTS.md': 'custom instructions', 'opencode.jsonc': '{/* custom */}',
+  });
+  const result = await terminal(dir, [[conflictPrompt, `${down}\r`]], '--harness', 'opencode');
+  assert.equal(result.status, 0, result.output);
+  for (const label of ['Keep current files', 'Use incoming files', 'Start fresh', conflictPrompt]) {
+    assert.ok(result.output.includes(label), result.output);
+  }
+  assert.match(result.output, /2 template files skipped/);
+  assert.match(result.output, /Skipped bundled configuration[\s\S]*\.opencode\/opencode.json/);
+  assert.equal(await readFile(join(dir, 'AGENTS.md'), 'utf8'), 'custom instructions');
+  assert.equal(await readFile(join(dir, 'opencode.jsonc'), 'utf8'), '{/* custom */}');
+  assert.ok((await lstat(join(dir, '.opencode', 'agents', 'architect.md'))).isFile());
+  await assert.rejects(lstat(join(dir, '.opencode', 'opencode.json')), { code: 'ENOENT' });
+  assert.ok(!(await readdir(dir)).some((path) => path.startsWith('.ai-agent-brain-')));
+});
+
+test('uses incoming files and backs up just the conflicting paths', { skip: !hasLinuxPty }, async (t) => {
+  const dir = await fixture(t, {
+    'package.json': manifest, 'AGENTS.md': 'my instructions', '.opencode/opencode.jsonc': '{}',
+    '.opencode/mine.txt': 'local setting', '.cursor/mine.txt': 'another harness', 'src/index.js': 'source',
+  });
+  const result = await terminal(dir, [[conflictPrompt, `${up}${up}\r`]], '--harness', 'opencode');
+  assert.equal(result.status, 0, result.output);
+  assert.match(result.output, /Backup saved at.*\.ai-agent-brain-backup-/);
+  assert.match(result.output, /Installation complete/);
+  const backup = await backupDirectory(dir);
+  assert.deepEqual((await readdir(backup)).sort(), ['.opencode', 'AGENTS.md']);
+  assert.equal(await readFile(join(backup, 'AGENTS.md'), 'utf8'), 'my instructions');
+  assert.equal(await readFile(join(backup, '.opencode', 'opencode.jsonc'), 'utf8'), '{}');
+  assert.equal(await readFile(join(dir, '.opencode', 'mine.txt'), 'utf8'), 'local setting');
+  assert.equal(await readFile(join(dir, '.cursor', 'mine.txt'), 'utf8'), 'another harness');
+  assert.equal(await readFile(join(dir, 'src', 'index.js'), 'utf8'), 'source');
+  await assert.rejects(lstat(join(dir, '.opencode', 'opencode.jsonc')), { code: 'ENOENT' });
+  assert.ok((await lstat(join(dir, '.opencode', 'opencode.json'))).isFile());
+});
+
+test('previews a reset, then backs up all the registered configuration and installs the selected harness', {
+  skip: !hasLinuxPty,
+}, async (t) => {
+  const original = {
+    'AGENTS.md': 'instructions', 'CLAUDE.md': 'Claude instructions', '.mcp.json': 'MCP settings',
+    'skills-lock.json': 'lock data', '.agents/custom.md': 'antigravity', '.claude/custom.md': 'claude',
+    '.cursor/custom.md': 'cursor', '.opencode/custom.md': 'opencode', '.opencode/opencode.jsonc': 'nested alternate',
+    'opencode.json': 'root settings', 'opencode.jsonc': 'root alternate',
+  };
+  const outside = { 'package.json': manifest, 'package-lock.json': 'npm data', '.codex/config.toml': 'other tool', 'src/index.js': 'source' };
+  const dir = await fixture(t, { ...original, ...outside });
+  const result = await terminal(dir, [[conflictPrompt, `${up}\r`], [resetPrompt, '\x1b[D\r']], '--harness', 'cursor');
+  assert.equal(result.status, 0, result.output);
+  const preview = result.output.slice(result.output.indexOf('Start fresh will move'), result.output.indexOf(resetPrompt));
+  for (const path of ['AGENTS.md', 'CLAUDE.md', '.mcp.json', 'skills-lock.json', '.agents', '.claude', '.cursor', '.opencode', 'opencode.json', 'opencode.jsonc']) {
+    assert.ok(preview.includes(path), preview);
+  }
+  assert.doesNotMatch(preview, /\.codex|package-lock/);
+  const backup = await backupDirectory(dir);
+  for (const [path, content] of Object.entries(original)) {
+    assert.equal(await readFile(join(backup, path), 'utf8'), content, path);
+    if (!['AGENTS.md', 'skills-lock.json'].includes(path)) await assert.rejects(lstat(join(dir, path)), { code: 'ENOENT' });
+  }
+  for (const [path, content] of Object.entries(outside)) assert.equal(await readFile(join(dir, path), 'utf8'), content, path);
+  await assertInstallation(dir, 'cursor');
+});
+
+test('defaults to exiting and leaves files untouched when the prompt or reset is cancelled', { skip: !hasLinuxPty }, async (t) => {
+  const dir = await fixture(t, { 'package.json': manifest, 'AGENTS.md': 'original' });
+  for (const steps of [
+    [[conflictPrompt, '\r']], [[conflictPrompt, '\x1b']], [[conflictPrompt, '\x03']],
+    [[conflictPrompt, `${up}\r`], [resetPrompt, '\r']],
+  ]) {
+    const result = await terminal(dir, steps, '--harness', 'cursor');
+    assert.equal(result.status, 0, result.output);
+    assert.match(result.output, /Installation cancelled/);
+    assert.doesNotMatch(result.output, /Backup saved|Installation complete/);
+    assert.deepEqual((await readdir(dir)).sort(), ['AGENTS.md', 'package.json']);
+    assert.equal(await readFile(join(dir, 'AGENTS.md'), 'utf8'), 'original');
+  }
+  const dry = await terminal(dir, [], '--harness', 'cursor', '--dry-run');
+  assert.equal(dry.status, 1, dry.output);
+  assert.match(dry.output, /Conflicts block installation/);
+  assert.doesNotMatch(dry.output, /Exit without changes/);
+});
+
+test('keep skips a blocked subtree and incoming backs up file and directory symlinks without following them', async (t) => {
+  const outside = await fixture(t, { 'outside.txt': 'untouched' });
+  const dir = await fixture(t);
+  const externalFile = join(outside, 'outside.txt');
+  try {
+    await symlink(externalFile, join(dir, 'AGENTS.md'), 'file');
+  } catch (error) {
+    if (process.platform === 'win32' && error.code === 'EPERM') return t.skip('Creating file symlinks requires Windows privileges.');
+    throw error;
+  }
+  await symlink(outside, join(dir, '.opencode'), 'junction');
+  const project = await validateProject(dir);
+  const harness = harnesses[0];
+  const assets = await loadTemplate(harness);
+  const keep = await install(await planInstallation(project, harness, assets), undefined, { action: 'keep' });
+  assert.equal(keep.written, 1);
+  assert.equal(keep.skipped.length, assets.length - 1);
+  assert.equal(await readlink(join(dir, 'AGENTS.md')), externalFile);
+  const originalLink = await readlink(join(dir, '.opencode'));
+
+  const incoming = await install(await planInstallation(project, harness, assets), undefined, { action: 'incoming' });
+  assert.equal(await readlink(join(incoming.backup, 'AGENTS.md')), externalFile);
+  assert.equal(await readlink(join(incoming.backup, '.opencode')), originalLink);
+  assert.deepEqual(await readdir(outside), ['outside.txt']);
+  assert.equal(await readFile(externalFile, 'utf8'), 'untouched');
+  await assertInstallation(dir, 'opencode');
+});
+
+test('rechecks changed conflicts and the approved reset paths before backing up originals', async (t) => {
+  const dir = await fixture(t, { 'package.json': manifest, 'AGENTS.md': 'original', '.cursor/local.md': 'custom' });
+  const project = await validateProject(dir);
+  const harness = harnesses[0];
+  const assets = await loadTemplate(harness);
+  const initial = await planInstallation(project, harness, assets);
+  await writeFile(join(dir, 'AGENTS.md'), 'newer edits');
+  await assert.rejects(install(initial, undefined, { action: 'incoming' }), /changed after planning at AGENTS.md/);
+  const plan = await planInstallation(project, harness, assets);
+  const paths = await planReset(project);
+  await mkdir(join(dir, '.claude'));
+  await assert.rejects(install(plan, undefined, { action: 'reset', paths }), /Reset paths changed after review at .claude/);
+  assert.equal(await readFile(join(dir, 'AGENTS.md'), 'utf8'), 'newer edits');
+  assert.equal(await readFile(join(dir, '.cursor', 'local.md'), 'utf8'), 'custom');
+  assert.ok(!(await readdir(dir)).some((path) => path.startsWith('.ai-agent-brain-')));
+});
+
+test('incoming replaces a directory at a file path and backs up hard-linked conflicts', async (t) => {
+  const dir = await fixture(t, {
+    'package.json': manifest, 'AGENTS.md': 'shared original', '.opencode/opencode.json/custom.txt': 'custom data',
+  });
+  await fs.link(join(dir, 'AGENTS.md'), join(dir, 'skills-lock.json'));
+  const project = await validateProject(dir);
+  const harness = harnesses[0];
+  const plan = await planInstallation(project, harness, await loadTemplate(harness));
+  const { backup } = await install(plan, undefined, { action: 'incoming' });
+  const instructions = join(backup, 'AGENTS.md');
+  assert.equal(await readFile(instructions, 'utf8'), 'shared original');
+  assert.equal((await lstat(instructions)).ino, (await lstat(join(backup, 'skills-lock.json'))).ino);
+  assert.equal(await readFile(join(backup, '.opencode', 'opencode.json', 'custom.txt'), 'utf8'), 'custom data');
+  await assertInstallation(dir, 'opencode');
+});
+
+test('restores originals after reset fails and retains originals whose paths have concurrent edits', async (t) => {
+  for (const concurrent of [false, true]) {
+    const dir = await fixture(t, { 'package.json': manifest, 'AGENTS.md': 'original', '.opencode/local.md': 'custom' });
+    const project = await validateProject(dir);
+    const harness = harnesses[0];
+    const plan = await planInstallation(project, harness, await loadTemplate(harness));
+    const paths = await planReset(project);
+    const originalLink = fs.link;
+    let published = 0;
+    t.mock.method(fs, 'link', async (...args) => {
+      if (args[0].includes('.ai-agent-brain-installing')) {
+        if (++published === 2) throw new Error('injected publish failure');
+      } else if (concurrent && args[1] === join(dir, 'AGENTS.md')) {
+        await writeFile(args[1], 'concurrent edits', { flag: 'wx' });
+      }
+      await originalLink(...args);
+    });
+    syncBuiltinESMExports();
+    try {
+      await assert.rejects(install(plan, undefined, { action: 'reset', paths }), concurrent
+        ? /injected publish failure[\s\S]*AGENTS.md[\s\S]*Backup retained at/
+        : /injected publish failure[\s\S]*Changes were rolled back/);
+    } finally {
+      t.mock.restoreAll();
+      syncBuiltinESMExports();
+    }
+    assert.equal(await readFile(join(dir, 'AGENTS.md'), 'utf8'), concurrent ? 'concurrent edits' : 'original');
+    assert.equal(await readFile(join(dir, '.opencode', 'local.md'), 'utf8'), 'custom');
+    if (concurrent) assert.equal(await readFile(join(await backupDirectory(dir), 'AGENTS.md'), 'utf8'), 'original');
+    else assert.deepEqual((await readdir(dir)).sort(), ['.opencode', 'AGENTS.md', 'package.json']);
+  }
 });

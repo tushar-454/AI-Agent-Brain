@@ -8,7 +8,7 @@ export interface Harness {
   directory: string;
   lockfile: string;
   entryPoints: readonly string[];
-  alternateSettings?: readonly string[];
+  alternateSettings?: { canonical: string; paths: readonly string[] };
   skillsAgent: string;
   launch: string;
   pythonHook?: string;
@@ -25,7 +25,10 @@ export const harnesses: readonly Harness[] = [
     directory: '.opencode',
     lockfile: 'skills-lock.json',
     entryPoints: ['.opencode/opencode.json'],
-    alternateSettings: ['opencode.json', 'opencode.jsonc', '.opencode/opencode.jsonc'],
+    alternateSettings: {
+      canonical: '.opencode/opencode.json',
+      paths: ['opencode.json', 'opencode.jsonc', '.opencode/opencode.jsonc'],
+    },
     skillsAgent: 'opencode',
     launch: 'Run opencode from your project root.',
   },
@@ -64,3 +67,7 @@ export const harnesses: readonly Harness[] = [
     launch: 'Open the project folder in the Antigravity App, or run agy from the project root.',
   },
 ];
+
+export const resetPaths = [...new Set(harnesses.flatMap((harness) => [
+  ...harness.rootFiles, harness.directory, harness.lockfile, ...(harness.alternateSettings?.paths ?? []),
+]))].filter((path) => !harnesses.some(({ directory }) => path.startsWith(`${directory}/`))).sort();

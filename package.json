@@ -1,6 +1,6 @@
 {
   "name": "ai-agent-brain",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Install project-local coding agent instructions, specialists, and skills for OpenCode, Claude Code, Cursor, or Google Antigravity.",
   "type": "module",
   "bin": {
@@ -14,7 +14,14 @@
   "bugs": {
     "url": "https://github.com/tushar-454/AI-Agent-Brain/issues"
   },
-  "keywords": ["cli", "agent-skills", "opencode", "claude-code", "cursor", "antigravity"],
+  "keywords": [
+    "cli",
+    "agent-skills",
+    "opencode",
+    "claude-code",
+    "cursor",
+    "antigravity"
+  ],
   "license": "UNLICENSED",
   "engines": {
     "node": ">=22"

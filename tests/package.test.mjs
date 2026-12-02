@@ -63,6 +63,15 @@ test('packs the allowlisted runtime and runs the real tarball through npm and np
     t.diagnostic(`${id}: ${counts.files} files, ${counts.agents} agents, ${counts.skills} skills`);
   }
 
+  const conflicting = await fixture(t, { 'package.json': '{}', 'AGENTS.md': 'existing instructions' });
+  const nonInteractive = command(conflicting, [
+    npxCli, '--yes', '--prefer-offline', '--package=' + tarball, 'ai-agent-brain', '--harness', 'cursor',
+  ]);
+  assert.equal(nonInteractive.status, 1, nonInteractive.output);
+  assert.match(nonInteractive.output, /AGENTS.md \(existing file differs\)[\s\S]*Rerun in an interactive terminal/);
+  assert.deepEqual((await readdir(conflicting)).sort(), ['AGENTS.md', 'package.json']);
+  assert.equal(await readFile(join(conflicting, 'AGENTS.md'), 'utf8'), 'existing instructions');
+
   const damagedProject = await fixture(t);
   await unlink(join(installedPackage, 'opencode', '.opencode', 'skills', 'shadcn', 'assets', 'shadcn.png'));
   const damaged = command(damagedProject, [join(installedPackage, 'dist', 'cli.js'), '--harness', 'opencode']);

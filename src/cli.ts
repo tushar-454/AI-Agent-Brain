@@ -1,10 +1,10 @@
 #!/usr/bin/env node
-import { cancel, intro, isCancel, log, outro, select } from '@clack/prompts';
+import { cancel, confirm, intro, isCancel, log, outro, select } from '@clack/prompts';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
 import { jsonObject } from './filesystem.js';
-import { install, planInstallation } from './installer.js';
+import { install, planInstallation, planReset, type Resolution } from './installer.js';
 import { pythonOnPath, showConflicts, showNextSteps, terminalText } from './logger.js';
 import { validateProject } from './project.js';
 import { harnesses, packageRoot } from './registry.js';
@@ -12,6 +12,28 @@ import { countAssets, loadTemplate } from './templates.js';
 
 const ids = harnesses.map(({ id }) => id).join(', ');
 const question = 'Which coding harness do you use?';
+const unchanged = 'Installation cancelled. Your project is unchanged.';
+
+async function chooseResolution(project: Awaited<ReturnType<typeof validateProject>>): Promise<Resolution | undefined> {
+  const selected = await select<Resolution['action'] | 'exit'>({
+    message: 'How should AI Agent Brain resolve these conflicts?',
+    initialValue: 'exit',
+    options: [
+      { value: 'keep', label: 'Keep current files', hint: 'Keep your configuration and install missing files that can coexist' },
+      { value: 'incoming', label: 'Use incoming files', hint: 'Back up the conflicting paths and use the bundled versions' },
+      { value: 'reset', label: 'Start fresh', hint: 'Back up all supported harness configuration and install the selected harness' },
+      { value: 'exit', label: 'Exit without changes' },
+    ],
+  });
+  if (isCancel(selected) || selected === 'exit') return;
+  if (selected !== 'reset') return { action: selected };
+
+  const paths = await planReset(project);
+  const existing = paths.filter(({ stat }) => stat).map(({ path }) => `  ${terminalText(path)}`);
+  log.warn(`Start fresh will move these paths to a backup, including any custom files in these directories.\n${existing.join('\n')}`);
+  const proceed = await confirm({ message: 'Back up these paths and start fresh?', initialValue: false });
+  if (proceed === true) return { action: 'reset', paths };
+}
 
 async function main(args: string[]): Promise<number> {
   // Package information is available from any directory.
@@ -25,7 +47,9 @@ Usage
 
 Harness IDs: ${ids}
 Run from an existing project root containing package.json.
-Use --harness in non-interactive environments. Dry runs show the plan without writing files.`);
+Use --harness in non-interactive environments. Dry runs show the plan without writing files.
+When conflicts are found in a terminal, you can keep current files, use incoming
+files, start fresh, or exit. Replaced configuration is saved under .ai-agent-brain-backup-*.`);
     return 0;
   }
   if (args.length === 1 && args[0] === '--version') {
@@ -59,7 +83,7 @@ Use --harness in non-interactive environments. Dry runs show the plan without wr
       options: harnesses.map((entry) => ({ value: entry, label: entry.label })),
     });
     if (isCancel(selected)) {
-      cancel('Installation cancelled. Your project is unchanged.');
+      cancel(unchanged);
       return 0;
     }
     harness = selected;
@@ -72,7 +96,7 @@ Use --harness in non-interactive environments. Dry runs show the plan without wr
   const identical = plan.files.filter(({ state }) => state === 'identical').length;
   const conflicting = plan.files.length - newFiles - identical;
   const conflicts = plan.conflicts.length > 0;
-  if (conflicts) showConflicts(plan.conflicts, values['dry-run'] ? plan.conflicts.length : 8);
+  if (conflicts) showConflicts(plan.conflicts, values['dry-run'] || canPrompt ? plan.conflicts.length : 8);
 
   const details = countAssets(harness, assets)
     .filter(([, count]) => count > 0)
@@ -83,9 +107,14 @@ Use --harness in non-interactive environments. Dry runs show the plan without wr
     outro(conflicts ? 'Dry run complete. Conflicts block installation.' : 'Dry run complete. Your project is unchanged.');
     return conflicts ? 1 : 0;
   }
-  if (conflicts) {
-    outro('Installation blocked. Back up and resolve the conflicts before rerunning. Use --dry-run for the full list.');
+  if (conflicts && !canPrompt) {
+    outro('Installation blocked. Rerun in an interactive terminal to choose how to resolve conflicts. Use --dry-run for the full list.');
     return 1;
+  }
+  const resolution = conflicts ? await chooseResolution(project) : undefined;
+  if (conflicts && !resolution) {
+    cancel(unchanged);
+    return 0;
   }
 
   const controller = new AbortController();
@@ -93,8 +122,8 @@ Use --harness in non-interactive environments. Dry runs show the plan without wr
   process.on('SIGINT', interrupt);
   let result: Awaited<ReturnType<typeof install>>;
   try {
-    if (newFiles) log.step(`Installing ${harness.label} configuration…`);
-    result = await install(plan, controller.signal);
+    if (newFiles || resolution) log.step(`Installing ${harness.label} configuration…`);
+    result = await install(plan, controller.signal, resolution);
   } catch (error) {
     if (!controller.signal.aborted) throw error;
     console.error(terminalText(error instanceof Error ? error.message : String(error)));
@@ -103,6 +132,15 @@ Use --harness in non-interactive environments. Dry runs show the plan without wr
     process.off('SIGINT', interrupt);
   }
 
+  if (result.backup) log.success(`Backup saved at ${terminalText(result.backup)}`);
+  if (resolution?.action === 'keep') {
+    log.success(`${result.written} files installed, ${result.identical} identical files kept, ${result.skipped.length} template files skipped.`);
+    if (result.skipped.length) {
+      log.warn(`Skipped bundled configuration\n${result.skipped.map((path) => `  ${terminalText(path)}`).join('\n')}`);
+    }
+    outro('Finished with current configuration kept at conflicting paths.');
+    return 0;
+  }
   if (harness.pythonHook && !await pythonOnPath()) {
     log.warn('The Claude specialist permissions hook requires Python 3.9 or newer as python3 on PATH.');
   }

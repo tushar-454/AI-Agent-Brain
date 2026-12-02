@@ -100,23 +100,31 @@ harness.
 
 ### Reinstall and resolve conflicts
 
-Identical files are skipped. A different file, incompatible file type,
-symbolic link, or competing OpenCode settings path blocks the entire install
-before files are written. This includes edits made by the project, a shared
-`AGENTS.md`, and an existing `skills-lock.json`. Keep a backup of each
-conflict, review and reconcile it manually, and either move the conflicting
-path aside before rerunning or finish installation using the manual method.
-For a project with more than one harness, reconcile shared instructions and
-skill provenance as part of that manual review.
+The installer keeps identical files. When a file differs, a path has the wrong
+type, a symbolic link blocks installation, or alternate OpenCode settings
+already exist, an interactive run lists the affected paths and offers four choices.
 
-The installer verifies the bundled assets before writing, stages complete
-files, and publishes them without overwriting existing paths. On a handled
-error or interrupt, it rolls back its own files and empty directories where
-possible and reports paths that need attention. An abrupt interruption can
-leave `.ai-agent-brain-installing/` in the project root. If that happens, check
-that no installer is running, review the staged and installed files, and move
-the leftover staging directory out of the project before retrying. Avoid
-editing configuration paths while installation is running.
+| Choice | What happens |
+| --- | --- |
+| **Keep current files** | Keep the conflicting paths and install bundled files that can coexist with them. The installer lists any bundled files it skipped. Existing alternate OpenCode settings take the place of a missing bundled settings file. |
+| **Use incoming files** | Back up the conflicting paths and install the bundled versions. Other files and harness directories stay in place. |
+| **Start fresh** | Review and confirm a reset of all supported harness configuration, then install the selected harness. The reset covers `AGENTS.md`, `CLAUDE.md`, `.mcp.json`, `skills-lock.json`, `.cursor/`, `.agents/`, `.claude/`, `.opencode/`, and alternate OpenCode settings. It includes custom files inside these directories. |
+| **Exit without changes** | End the run without writing anything. This is the default choice. |
+
+Replaced paths keep their original layout inside a timestamped
+`.ai-agent-brain-backup-*` directory in the project root. The installer prints
+the location so you can recover individual files. Dry runs report conflicts
+without prompting or writing. If a non-interactive run finds conflicts, it
+exits with status 1. Rerun the same command in a terminal to choose an action.
+
+The installer verifies the bundled assets, stages complete files, and publishes
+them without overwriting existing paths. On a handled error or interrupt, it
+rolls back its writes and restores backed-up paths where possible. If another
+change prevents restoration, it reports where the original is available. An
+abrupt interruption can leave `.ai-agent-brain-installing/` in the project
+root. Check that no installer is running and review the staged files, installed
+files, and any backup before moving the leftover staging directory out of the
+project and retrying. Avoid editing configuration while installation is running.
 
 ## Manage skills
 
