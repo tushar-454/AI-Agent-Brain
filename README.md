@@ -148,12 +148,10 @@ npx skills add tushar-454/AI-Agent-Brain --skill git-commit
 npx skills add tushar-454/AI-Agent-Brain --skill '*'
 ```
 
-The AI Agent Brain installer includes the first-party collection in the
-selected harness's native skill directory, alongside the existing rules and
-bundled third-party snapshots. Run a newer build or package to update those
-bundled copies. If files differ, review the installer conflicts and choose
-**Use incoming files** to back them up and apply the new version. Use the
-standalone Skills CLI commands when you want to manage these skills separately.
+AI Agent Brain includes the first-party collection alongside the bundled
+third-party snapshots. All four harness lockfiles also record the published
+`git-commit` skill, so the usual lockfile restore includes it. The commands
+above are optional for standalone use.
 
 The expected Skills.sh pages after publication and indexing are the
 [AI Agent Brain collection](https://skills.sh/tushar-454/ai-agent-brain) and
@@ -165,13 +163,18 @@ The expected Skills.sh pages after publication and indexing are the
 ## Manage skills
 
 The bundled skills are available as soon as the selected harness loads its
-project folder. Installation uses the bundled snapshot and performs no
-Skills CLI downloads or updates. Each checked-in `skills-lock.json` is a
-legacy version 1 Skills CLI lock with upstream source, path, and hash
-information for 13 of the 16 skills. The supplied hashes are upstream metadata
-and may differ from customized bundles. The first-party collection and the
-template-only `production-auth-architecture` and `production-stripe-billing`
-skills are installed from package files outside that upstream lock.
+project folder. AI Agent Brain copies that harness's version 2
+`skills-lock.json` into the project root. The Skills CLI restores the managed
+skills from that directory.
+
+```bash
+npx skills install
+```
+
+Restoration fetches pinned GitHub entries, including `git-commit`, at the
+recorded commits. Older third-party entries without a commit use their
+upstream defaults. The template-only `production-auth-architecture` and
+`production-stripe-billing` skills come from the AI Agent Brain package.
 
 ```bash
 npx skills list
@@ -182,13 +185,10 @@ npx skills update --project git-commit
 npx skills add owner/repo --agent opencode
 ```
 
-The `git-commit` update command applies to projects where the Skills CLI
-installed and recorded the published skill.
 Select the relevant Skills CLI agent ID from `opencode`, `claude-code`,
 `cursor`, and `antigravity`. The Skills CLI may use a shared
 `.agents/skills/` location, so compare its listing with the bundle's native
-skills directory and your harness's skill picker. Adding a skill with the
-same name as a bundled one can lead to duplicate discoveries or overrides.
+skills directory and your harness's skill picker.
 
 Use selective updates only for upstream-managed skills you have reviewed in
 a separate checkout. Preserve the custom Caveman Lite, Cavecrew,
@@ -196,20 +196,25 @@ Caveman Review, Git Commit, and other modified copies. Treat an unverified
 bundled copy as customized until you have compared it with upstream. The
 untracked local skills do not participate in upstream updates.
 
-Skills CLI's upstream restoration command is:
+This example targets OpenCode and allows the Skills CLI to refresh legacy
+entries in CI.
 
 ```bash
 npx skills install --agent opencode --no-frozen-lockfile
 ```
 
 Run that command in a scratch project or disposable checkout when you want to
-compare or restore upstream skills. It can fetch different bytes for locally
-modified skills, create shared copies or links, and does not re-create the
-exact Agent Brain bundle. The current CLI can migrate legacy version 1 hashes
-when restoring in non-frozen mode. Use the matching Agent Brain package
-version for the original bundle. Keep project lockfile changes under review.
-The legacy `high-end-visual-design` entry points to an upstream path that
-has been removed. The Agent Brain bundle still supplies its snapshot.
+compare upstream skills with customized snapshots. It can replace customized
+copies and create shared copies or links. Full frozen restoration can fail
+when a legacy upstream hash differs or could not be migrated. Use the matching
+Agent Brain package version for the exact bundled snapshots.
+
+If you choose **Keep current files** for a lockfile conflict, your project's
+lockfile stays as it was. To bring `git-commit` into a customized version 2
+lockfile, copy its entry from the selected harness template if the name is
+available. For a version 1 project lockfile, run the official non-frozen
+restore in a scratch checkout first and review the migration before adding
+version 2 entries.
 [Skills CLI command reference](https://github.com/vercel-labs/skills/blob/main/docs/commands.md) ·
 [Agent IDs and paths](https://github.com/vercel-labs/skills/blob/main/docs/agents.md) ·
 [Skills directory](https://skills.sh/)
@@ -404,7 +409,10 @@ They do not establish redistribution rights.
 [npm license metadata](https://docs.npmjs.com/cli/v11/configuring-npm/package-json/#license)
 
 After setting release licensing and confirming access to the package name,
-build and inspect the release tarball, then publish that exact file:
+choose an unpublished version. For a patch release from an already published
+version, use `npm version patch --no-git-tag-version` and review the manifest
+and npm lockfile changes. Build and inspect the release tarball, then publish
+that exact file.
 
 ```bash
 npm view ai-agent-brain --registry=https://registry.npmjs.org
@@ -412,10 +420,10 @@ npm ci
 npm run typecheck
 npm test
 npm run validate:package
-npm pack --dry-run
-npm pack
+npm pack --dry-run --json
+release_tarball=$(npm pack --silent)
 npm login
-npm publish ./ai-agent-brain-0.1.0.tgz --access public
+npm publish "./$release_tarball" --access public
 ```
 
 A registry 404 means the package currently has no public listing. If the name

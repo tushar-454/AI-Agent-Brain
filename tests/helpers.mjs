@@ -99,6 +99,15 @@ export async function assertInstallation(project, id) {
   const skillCount = (await Promise.all(skillDirectories.map(async (name) =>
     (await lstat(join(project, directory, 'skills', name, 'SKILL.md'))).isFile()))).filter(Boolean).length;
   const lock = JSON.parse(await readFile(join(project, 'skills-lock.json'), 'utf8'));
+  assert.equal(lock.version, 2);
+  const firstParty = lock.skills['git-commit'];
+  assert.equal(firstParty.source, 'tushar-454/AI-Agent-Brain');
+  assert.equal(firstParty.sourceType, 'github');
+  assert.equal(firstParty.skillPath, 'skills/git-commit/SKILL.md');
+  assert.match(firstParty.commit, /^[0-9a-f]{40}$/u);
+  assert.match(firstParty.computedHash, /^[0-9a-f]{64}$/u);
+  const opencodeLock = JSON.parse(await readFile(join(root, 'opencode', 'skills-lock.json'), 'utf8'));
+  assert.deepEqual(firstParty, opencodeLock.skills['git-commit']);
   for (const name of Object.keys(lock.skills)) assert.ok(skillDirectories.includes(name), name);
 
   if (id === 'opencode') {

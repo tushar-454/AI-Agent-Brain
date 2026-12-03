@@ -14,6 +14,7 @@ export interface Asset {
 const specialists = ['architect', 'ui-ux', 'backend', 'debugger', 'reviewer', 'verifier'];
 const privateName = /^(?:node_modules|\.git|\.github|\.npmrc|\.netrc|\.env(?:\..*)?|\.aws|\.ssh|\.cache|\.DS_Store|__pycache__|credentials(?:\..*)?|auth\.json|package-lock\.json|npm-shrinkwrap\.json|pnpm-lock\.yaml|yarn\.lock|bun\.lockb?)$|\.(?:pem|pfx|p12|key|pyc|tmp|log|tgz)$/iu;
 const skillName = /^[a-z0-9]+(?:-[a-z0-9]+)*$/u;
+const firstPartySkillSource = 'tushar-454/AI-Agent-Brain';
 
 export async function scanTemplate(harness: Harness): Promise<Asset[]> {
   const root = projectPath(packageRoot, harness.template);
@@ -90,7 +91,13 @@ function validateTemplate(assets: Asset[], harness: Harness): void {
   }
   for (const name of new Set([...Object.keys(lock.skills), 'caveman', 'cavecrew'])) {
     if (assets.some(({ firstPartySkill }) => firstPartySkill === `${harness.directory}/skills/${name}`)) {
-      throw new Error(`First-party skill ${name} conflicts with a dependency in ${harness.template}/${harness.lockfile}.`);
+      const entry = (lock.skills as Record<string, unknown>)[name];
+      if (lock.version !== 2 || !entry || typeof entry !== 'object' || Array.isArray(entry) ||
+        !('source' in entry) || entry.source !== firstPartySkillSource ||
+        !('sourceType' in entry) || entry.sourceType !== 'github' ||
+        !('skillPath' in entry) || entry.skillPath !== `skills/${name}/SKILL.md`) {
+        throw new Error(`First-party skill ${name} conflicts with a dependency in ${harness.template}/${harness.lockfile}.`);
+      }
     }
     requireAsset(`${harness.directory}/skills/${name}/SKILL.md`);
   }
