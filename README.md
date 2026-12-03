@@ -116,6 +116,8 @@ Replaced paths keep their original layout inside a timestamped
 the location so you can recover individual files. Dry runs report conflicts
 without prompting or writing. If a non-interactive run finds conflicts, it
 exits with status 1. Rerun the same command in a terminal to choose an action.
+For a conflicting first-party skill, **Keep current files** also skips that
+skill's missing files so the installed skill keeps its existing resources.
 
 The installer verifies the bundled assets, stages complete files, and publishes
 them without overwriting existing paths. On a handled error or interrupt, it
@@ -126,6 +128,40 @@ root. Check that no installer is running and review the staged files, installed
 files, and any backup before moving the leftover staging directory out of the
 project and retrying. Avoid editing configuration while installation is running.
 
+## Custom Agent Skills
+
+AI Agent Brain publishes personally maintained Agent Skills from the
+[`skills/` directory](skills/). Each skill has its own instructions and
+supporting files and can be installed independently with the Skills CLI.
+
+| Skill | Description | Documentation |
+| --- | --- | --- |
+| `git-commit` | Write commit messages that explain the behavior change, its rationale, implementation decisions, and verified evidence. Draft messages or create local commits on request. | [Usage](skills/git-commit/README.md) · [Skill instructions](skills/git-commit/SKILL.md) |
+
+From the project where you want to use the skills, run the command for the
+scope you need. Add `--global` for a user-wide installation. Use `--agent`
+to select a specific harness.
+
+```bash
+npx skills add tushar-454/AI-Agent-Brain --list
+npx skills add tushar-454/AI-Agent-Brain --skill git-commit
+npx skills add tushar-454/AI-Agent-Brain --skill '*'
+```
+
+The AI Agent Brain installer includes the first-party collection in the
+selected harness's native skill directory, alongside the existing rules and
+bundled third-party snapshots. Run a newer build or package to update those
+bundled copies. If files differ, review the installer conflicts and choose
+**Use incoming files** to back them up and apply the new version. Use the
+standalone Skills CLI commands when you want to manage these skills separately.
+
+The expected Skills.sh pages after publication and indexing are the
+[AI Agent Brain collection](https://skills.sh/tushar-454/ai-agent-brain) and
+[`git-commit`](https://skills.sh/tushar-454/ai-agent-brain/git-commit).
+[Agent Skills specification](https://agentskills.io/specification) ·
+[Skills CLI](https://github.com/vercel-labs/skills) ·
+[Add a custom skill](CONTRIBUTING.md#add-a-first-party-skill)
+
 ## Manage skills
 
 The bundled skills are available as soon as the selected harness loads its
@@ -133,18 +169,21 @@ project folder. Installation uses the bundled snapshot and performs no
 Skills CLI downloads or updates. Each checked-in `skills-lock.json` is a
 legacy version 1 Skills CLI lock with upstream source, path, and hash
 information for 13 of the 16 skills. The supplied hashes are upstream metadata
-and may differ from customized bundles. `git-commit`,
-`production-auth-architecture`, and `production-stripe-billing` are bundled
-outside the lock, alongside any local project skills you add yourself.
+and may differ from customized bundles. The first-party collection and the
+template-only `production-auth-architecture` and `production-stripe-billing`
+skills are installed from package files outside that upstream lock.
 
 ```bash
 npx skills list
 npx skills find
 npx skills check
 npx skills update --project <upstream-skill-name>
+npx skills update --project git-commit
 npx skills add owner/repo --agent opencode
 ```
 
+The `git-commit` update command applies to projects where the Skills CLI
+installed and recorded the published skill.
 Select the relevant Skills CLI agent ID from `opencode`, `claude-code`,
 `cursor`, and `antigravity`. The Skills CLI may use a shared
 `.agents/skills/` location, so compare its listing with the bundle's native
@@ -160,15 +199,18 @@ untracked local skills do not participate in upstream updates.
 Skills CLI's upstream restoration command is:
 
 ```bash
-npx skills experimental_install --agent opencode
+npx skills install --agent opencode --no-frozen-lockfile
 ```
 
 Run that command in a scratch project or disposable checkout when you want to
 compare or restore upstream skills. It can fetch different bytes for locally
 modified skills, create shared copies or links, and does not re-create the
-exact Agent Brain bundle. Use the matching Agent Brain package version for
-the original bundle. Keep project lockfile changes under review.
-[Skills CLI command reference](https://github.com/vercel-labs/skills/blob/v1.9.1/docs/commands.md) ·
+exact Agent Brain bundle. The current CLI can migrate legacy version 1 hashes
+when restoring in non-frozen mode. Use the matching Agent Brain package
+version for the original bundle. Keep project lockfile changes under review.
+The legacy `high-end-visual-design` entry points to an upstream path that
+has been removed. The Agent Brain bundle still supplies its snapshot.
+[Skills CLI command reference](https://github.com/vercel-labs/skills/blob/main/docs/commands.md) ·
 [Agent IDs and paths](https://github.com/vercel-labs/skills/blob/main/docs/agents.md) ·
 [Skills directory](https://skills.sh/)
 
@@ -187,8 +229,8 @@ npm pack
 four template layouts. Project validation, template inventory, and
 filesystem planning and installation live in their own modules. The build
 compiles the executable and creates a path and content inventory from the
-existing harness directories. The npm package ships those original template
-paths and a single runtime dependency, `@clack/prompts`.
+harness templates and `skills/`. The npm package ships both and has a single
+runtime dependency, `@clack/prompts`.
 
 The installer tests use isolated project fixtures. Package validation packs a
 real tarball, installs it with production dependencies, and checks all four
@@ -205,8 +247,10 @@ npx --yes --package=/absolute/path/ai-agent-brain-0.1.0.tgz ai-agent-brain
 ### Manual installation and older templates
 
 Copy the paths from the table for one harness, including its dot directory
-and any root dotfiles. Review overlapping instructions, settings, MCP
-configuration, and lockfiles before combining them. Keep your local changes
+and any root dotfiles. Copy each skill directory from [`skills/`](skills/)
+into that harness's native `skills/` directory. Review overlapping
+instructions, settings, MCP configuration, and lockfiles before combining
+them. Keep your local changes
 and approval settings, then open a fresh harness session. Existing
 harness guides remain available in the repository.
 [Claude Code](https://github.com/tushar-454/AI-Agent-Brain/tree/main/claude) ·
@@ -350,9 +394,9 @@ and paid usage were outside the no-inference validation.
 
 ## Publish to npm
 
-The repository has no root license and the npm metadata is currently
-`UNLICENSED`. Before a public release, choose a license for the original
-code and verify redistribution terms for each bundled skill and resource.
+The repository has a root MIT license and the npm metadata is currently
+`UNLICENSED`. Before a public release, confirm the package license metadata
+and verify redistribution terms for each bundled skill and resource.
 Retain required attribution and notices, including the bundled
 frontend-design license. Skills lockfiles record provenance and hashes.
 They do not establish redistribution rights.

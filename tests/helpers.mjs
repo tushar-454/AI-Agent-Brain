@@ -55,10 +55,20 @@ export async function sourcePaths(id) {
   return (await Promise.all(layouts[id].map((path) => tree(join(root, id), path)))).flat().sort();
 }
 
+export function customSkillPaths() {
+  return tree(root, 'skills');
+}
+
 export async function assertInstallation(project, id) {
-  const paths = await sourcePaths(id);
-  for (const path of paths) {
-    const source = join(root, id, path);
+  const directory = layouts[id].at(-1);
+  const paths = [
+    ...(await sourcePaths(id)).map((path) => [path, `${id}/${path}`, project]),
+    ...(await customSkillPaths()).map((path) => [
+      `${directory}/${path}`, path, join(project, directory, ...path.split('/').slice(0, 2)),
+    ]),
+  ];
+  for (const [path, sourcePath, referenceRoot] of paths) {
+    const source = join(root, sourcePath);
     const installed = join(project, path);
     const contents = await readFile(installed);
     assert.deepEqual(contents, await readFile(source), path);
@@ -69,14 +79,13 @@ export async function assertInstallation(project, id) {
       for (const match of contents.toString().matchAll(/\]\(([^\s)#]+)(?:#[^\s)]*)?\)/gu)) {
         if (/^\w+:|^\//u.test(match[1])) continue;
         const target = resolve(dirname(installed), decodeURIComponent(match[1]));
-        const within = relative(project, target);
+        const within = relative(referenceRoot, target);
         assert.ok(within !== '..' && !within.startsWith('..' + sep) && !isAbsolute(within), `${path}: ${match[1]}`);
         assert.ok(await lstat(target), `${path}: ${match[1]}`);
       }
     }
   }
 
-  const directory = layouts[id].at(-1);
   const rootContents = await readdir(project);
   for (const paths of Object.values(layouts)) {
     const other = paths.at(-1);

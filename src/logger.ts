@@ -24,8 +24,8 @@ export function showNextSteps(harness: Harness): void {
     'npx skills update --project <upstream-skill-name>',
     `npx skills add owner/repo --agent ${harness.skillsAgent}`,
     '',
-    `Upstream restore: npx skills experimental_install --agent ${harness.skillsAgent}`,
-    'Run restore in a separate checkout to compare upstream copies. It can replace customized skills.',
+    `npx skills install --agent ${harness.skillsAgent} --no-frozen-lockfile`,
+    'Run upstream restore in a separate checkout. It can replace customized skills.',
     'Use selective updates for reviewed upstream skills. See the README for bundled skills and lockfile details.',
   ].join('\n'), 'Manage your skills');
   note(harness.launch, 'Start coding');

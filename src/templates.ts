@@ -8,10 +8,12 @@ export interface Asset {
   path: string;
   contents: Buffer;
   executable: number;
+  firstPartySkill?: string;
 }
 
 const specialists = ['architect', 'ui-ux', 'backend', 'debugger', 'reviewer', 'verifier'];
 const privateName = /^(?:node_modules|\.git|\.github|\.npmrc|\.netrc|\.env(?:\..*)?|\.aws|\.ssh|\.cache|\.DS_Store|__pycache__|credentials(?:\..*)?|auth\.json|package-lock\.json|npm-shrinkwrap\.json|pnpm-lock\.yaml|yarn\.lock|bun\.lockb?)$|\.(?:pem|pfx|p12|key|pyc|tmp|log|tgz)$/iu;
+const skillName = /^[a-z0-9]+(?:-[a-z0-9]+)*$/u;
 
 export async function scanTemplate(harness: Harness): Promise<Asset[]> {
   const root = projectPath(packageRoot, harness.template);
@@ -21,28 +23,48 @@ export async function scanTemplate(harness: Harness): Promise<Asset[]> {
   const assets: Asset[] = [];
   const paths = new Set<string>();
 
-  async function collect(relative: string, expected?: 'file' | 'directory'): Promise<void> {
-    const key = relative.normalize('NFC').toLowerCase();
-    if (paths.has(key)) throw new Error(`Duplicate template path ${relative} on case-insensitive filesystems.`);
+  async function collect(source: string, target: string, expected?: 'file' | 'directory', firstPartySkill?: string): Promise<void> {
+    const key = target.normalize('NFC').toLowerCase();
+    if (paths.has(key)) throw new Error(`Duplicate template path ${target} on case-insensitive filesystems.`);
     paths.add(key);
-    if (relative.split('/').some((segment) => privateName.test(segment))) {
-      throw new Error(`Unexpected private or development path in template: ${relative}.`);
+    if (source.split('/').some((segment) => privateName.test(segment))) {
+      throw new Error(`Unexpected private or development path in package assets: ${source}.`);
     }
-    const path = projectPath(root, relative);
+    const path = projectPath(packageRoot, source);
     const stat = await inspect(path);
     if (stat?.isDirectory() && expected !== 'file') {
       for (const name of (await readdir(path)).sort()) {
-        await collect(`${relative}/${name}`);
+        await collect(`${source}/${name}`, `${target}/${name}`, undefined, firstPartySkill);
       }
     } else if (stat?.isFile() && expected !== 'directory') {
-      assets.push({ path: relative, contents: await readRegular(path, stat), executable: stat.mode & 0o111 });
+      assets.push({ path: target, contents: await readRegular(path, stat), executable: stat.mode & 0o111, firstPartySkill });
     } else {
-      throw new Error(`Missing or unsafe template entry ${harness.template}/${relative}. Templates require real files and directories.`);
+      throw new Error(`Missing or unsafe package asset ${source}. Templates and skills require real files and directories.`);
     }
   }
 
-  for (const file of [...harness.rootFiles, harness.lockfile]) await collect(file, 'file');
-  await collect(harness.directory, 'directory');
+  for (const file of [...harness.rootFiles, harness.lockfile]) await collect(`${harness.template}/${file}`, file, 'file');
+  await collect(`${harness.template}/${harness.directory}`, harness.directory, 'directory');
+
+  const catalog = join(packageRoot, 'skills');
+  if (!(await inspect(catalog))?.isDirectory()) throw new Error('Missing or unsafe package skills directory.');
+  const names = (await readdir(catalog)).sort();
+  if (names.length === 0) throw new Error('The package skills directory is empty.');
+  for (const name of names) {
+    if (name.length > 64 || !skillName.test(name)) throw new Error(`Invalid first-party skill directory name ${JSON.stringify(name)}.`);
+    const source = `skills/${name}`;
+    const target = `${harness.directory}/skills/${name}`;
+    if (paths.has(target.toLowerCase())) {
+      throw new Error(`First-party skill ${name} conflicts with bundled path ${harness.template}/${target}.`);
+    }
+    if (!(await inspect(projectPath(packageRoot, source)))?.isDirectory()) {
+      throw new Error(`Expected a real first-party skill directory at ${source}.`);
+    }
+    const definition = await inspect(projectPath(packageRoot, `${source}/SKILL.md`));
+    if (!definition?.isFile() || definition.size === 0) throw new Error(`Missing, empty, or unsafe ${source}/SKILL.md.`);
+    await collect(source, target, 'directory', target);
+  }
+
   validateTemplate(assets, harness);
   return assets;
 }
@@ -66,7 +88,10 @@ function validateTemplate(assets: Asset[], harness: Harness): void {
   if (!Number.isInteger(lock.version) || !lock.skills || typeof lock.skills !== 'object' || Array.isArray(lock.skills)) {
     throw new Error(`Invalid bundled ${harness.lockfile} for ${harness.label}.`);
   }
-  for (const name of new Set([...Object.keys(lock.skills), 'caveman', 'cavecrew', 'git-commit'])) {
+  for (const name of new Set([...Object.keys(lock.skills), 'caveman', 'cavecrew'])) {
+    if (assets.some(({ firstPartySkill }) => firstPartySkill === `${harness.directory}/skills/${name}`)) {
+      throw new Error(`First-party skill ${name} conflicts with a dependency in ${harness.template}/${harness.lockfile}.`);
+    }
     requireAsset(`${harness.directory}/skills/${name}/SKILL.md`);
   }
 

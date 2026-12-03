@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile, readdir, stat, unlink } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
-import { assertInstallation, command, fixture, layouts, root, sourcePaths, succeeded } from './helpers.mjs';
+import { assertInstallation, command, customSkillPaths, fixture, layouts, root, sourcePaths, succeeded } from './helpers.mjs';
 
 const npmCli = process.env.npm_execpath;
 const credential = /-----BEGIN (?:[A-Z]+ )*PRIVATE KEY-----|\b(?:AKIA|ASIA)[A-Z0-9]{16}\b|\bgh[pousr]_[A-Za-z0-9]{26,}\b|\bsk-(?:proj-)?[A-Za-z0-9_-]{24,}\b|\bnpm_[A-Za-z0-9]{30,}\b/u;
@@ -28,7 +28,8 @@ test('packs the allowlisted runtime and runs the real tarball through npm and np
     (await sourcePaths(id)).map((path) => `${id}/${path}`)))).flat();
   const notices = (await readdir(root, { withFileTypes: true })).filter((entry) => entry.isFile() &&
     /^(?:(?:licen[cs]e|copying)(?:\..+)?$|NOTICE)/iu.test(entry.name)).map(({ name }) => name);
-  const expected = ['README.md', 'package.json', 'dist/template-inventory.json', ...notices, ...compiled, ...templates].sort();
+  const expected = ['README.md', 'package.json', 'dist/template-inventory.json', ...notices, ...compiled,
+    ...templates, ...await customSkillPaths()].sort();
   assert.deepEqual(dry.files.map(({ path }) => path).sort(), expected);
   assert.deepEqual(packed.files.map(({ path }) => path).sort(), expected);
   if (process.platform !== 'win32') {
@@ -77,6 +78,12 @@ test('packs the allowlisted runtime and runs the real tarball through npm and np
   const damaged = command(damagedProject, [join(installedPackage, 'dist', 'cli.js'), '--harness', 'opencode']);
   assert.equal(damaged.status, 1);
   assert.match(damaged.output, /Incomplete package assets/);
+  assert.deepEqual(await readdir(damagedProject), ['package.json']);
+
+  await unlink(join(installedPackage, 'skills', 'git-commit', 'references', 'examples.md'));
+  const damagedSkill = command(damagedProject, [join(installedPackage, 'dist', 'cli.js'), '--harness', 'claude']);
+  assert.equal(damagedSkill.status, 1);
+  assert.match(damagedSkill.output, /Incomplete package assets/);
   assert.deepEqual(await readdir(damagedProject), ['package.json']);
   t.diagnostic(`${packed.filename}: ${packed.entryCount} files, ${packed.size} bytes compressed, ${packed.unpackedSize} bytes unpacked`);
 });

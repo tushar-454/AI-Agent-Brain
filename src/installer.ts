@@ -314,8 +314,11 @@ export async function install(plan: Plan, signal?: AbortSignal, resolution?: Res
     const keep = resolution?.action === 'keep';
     const alternate = keep && refreshed.conflicts.some(({ alternate }) => alternate)
       ? harness.alternateSettings?.canonical : undefined;
+    const conflictingSkills = new Set(refreshed.files.filter(({ asset, state }) =>
+      keep && asset.firstPartySkill && state === 'conflicting').map(({ asset }) => asset.firstPartySkill));
     const skipped = new Set(refreshed.files.filter(({ asset, state }) =>
-      keep && (state === 'conflicting' || (state === 'new' && asset.path === alternate))).map(({ asset }) => asset.path));
+      keep && (state === 'conflicting' || (state === 'new' &&
+        (asset.path === alternate || conflictingSkills.has(asset.firstPartySkill))))).map(({ asset }) => asset.path));
     const additions = refreshed.files.filter(({ asset, state }) => state === 'new' && !skipped.has(asset.path));
 
     const ensureDirectory: DirectoryVisitor = async (relative, path) => {

@@ -77,7 +77,7 @@ for (const [id, paths] of Object.entries(layouts)) {
     assert.match(stdout, /Existing project detected: example-project \(pnpm\)/);
     assert.match(stdout, new RegExp(`${counts.agents} specialist agents, ${counts.skills} skills`));
     assert.match(stdout, new RegExp(`${counts.files} files installed, 0 identical files kept`));
-    assert.match(stdout, /npx skills experimental_install --agent/);
+    assert.match(stdout, /npx skills install --agent \S+ --no-frozen-lockfile/);
     assert.match(stdout, /Installation complete/);
     for (const [path, content] of Object.entries(original)) {
       assert.equal(await readFile(join(dir, path), 'utf8'), content, path);
@@ -359,6 +359,26 @@ test('keeps current files through the interactive conflict menu', { skip: !hasLi
   assert.ok((await lstat(join(dir, '.opencode', 'agents', 'architect.md'))).isFile());
   await assert.rejects(lstat(join(dir, '.opencode', 'opencode.json')), { code: 'ENOENT' });
   assert.ok(!(await readdir(dir)).some((path) => path.startsWith('.ai-agent-brain-')));
+});
+
+test('keeps a conflicting first-party skill intact or installs the incoming version with a backup', async (t) => {
+  const skill = '.opencode/skills/git-commit';
+  const definition = `${skill}/SKILL.md`;
+  const examples = `${skill}/references/examples.md`;
+  const local = '---\nname: git-commit\ndescription: My local commit workflow.\n---\n';
+  const dir = await fixture(t, { 'package.json': manifest, [definition]: local, [`${skill}/notes.md`]: 'local notes' });
+  const project = await validateProject(dir);
+  const harness = harnesses[0];
+  const assets = await loadTemplate(harness);
+  const keep = await install(await planInstallation(project, harness, assets), undefined, { action: 'keep' });
+  assert.ok(keep.skipped.includes(examples));
+  assert.equal(await readFile(join(dir, definition), 'utf8'), local);
+  await assert.rejects(lstat(join(dir, examples)), { code: 'ENOENT' });
+
+  const incoming = await install(await planInstallation(project, harness, assets), undefined, { action: 'incoming' });
+  assert.equal(await readFile(join(incoming.backup, definition), 'utf8'), local);
+  assert.equal(await readFile(join(dir, `${skill}/notes.md`), 'utf8'), 'local notes');
+  await assertInstallation(dir, 'opencode');
 });
 
 test('uses incoming files and backs up just the conflicting paths', { skip: !hasLinuxPty }, async (t) => {

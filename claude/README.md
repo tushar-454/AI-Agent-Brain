@@ -53,7 +53,7 @@ your-project-root/
     │   ├── caveman/                 # Context-compressed terse communication
     │   ├── caveman-review/          # 1-line per finding code review
     │   ├── cavecrew/                # Subagent orchestration & delegation
-    │   └── git-commit/              # Local commits and message drafts
+    │   └── git-commit/              # Added by the installer from the shared skills catalog
     │
     └── commands/                    # Custom project slash commands (/project:*)
         ├── commit.md                # /commit
@@ -81,6 +81,11 @@ your-project-root/
   - **Path-Scoped Rules:** When `paths:` YAML frontmatter is specified (e.g., `paths: ["src/api/**/*"]`), Claude Code dynamically injects the instructions only when relevant files are read.
 
 ### 3. `.claude/skills/<skill-name>/` (Agent Skills Standard)
+
+The installer populates this directory from the Claude template and the
+[first-party skills catalog](../skills/). For a manual install, copy the
+catalog's skill directories into `.claude/skills/` alongside the template's.
+
 * **Purpose:** Domain-specific procedural playbooks and workflows conforming to the open Agent Skills standard.
 * **Structure:**
   - Required `SKILL.md` file featuring YAML frontmatter (`name`, `description`, `allowed-tools`).

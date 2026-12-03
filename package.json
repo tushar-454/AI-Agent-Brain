@@ -30,6 +30,7 @@
     "NOTICE*",
     "dist/*.js",
     "dist/template-inventory.json",
+    "skills/",
     "opencode/AGENTS.md",
     "opencode/.opencode/",
     "opencode/skills-lock.json",
