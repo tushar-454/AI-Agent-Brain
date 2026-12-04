@@ -6,6 +6,13 @@
       "source": "better-auth/skills",
       "sourceType": "github"
     },
+    "brainstorming": {
+      "commit": "22f0b463e7a5e579904dd6211a520321035526f7",
+      "computedHash": "a7424777b7f81e3eb9b4556d29fe233553736d8255780d3e1feea190fef61fef",
+      "skillPath": "skills/brainstorming/SKILL.md",
+      "source": "obra/superpowers",
+      "sourceType": "github"
+    },
     "cavecrew": {
       "computedHash": "6d02108eb779216b8456903d4187e91a17ff740dfcc9876cf1f4435d77b27503",
       "skillPath": "skills/cavecrew/SKILL.md",
