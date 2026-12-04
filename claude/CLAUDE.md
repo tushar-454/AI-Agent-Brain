@@ -128,6 +128,7 @@ Skills follow the Agent Skills standard and are **conditionally loaded** — onl
 | Commit or draft a commit message | `git-commit` | Terse preview and behavior-focused local commit. Message-only requests produce drafts |
 | Doing a PR/diff review pass | `caveman-review` | One line per finding: location, problem, fix |
 | Delegating large tasks to subagents | `cavecrew` | Optional delegation recipes and compact handoffs |
+| Grill or stress-test a plan or design | `grill-me` | Entry skill; loads `grilling` for relentless interview rounds |
 
 ---
 

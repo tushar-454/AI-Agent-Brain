@@ -41,7 +41,7 @@ Skills follow the Agent Skills standard and are loaded when the task domain matc
 - Performance: `vercel-react-best-practices`, `web-perf`
 - Database: `postgresql-code-review`
 - Workers/Edge: `workers-best-practices`, `wrangler`
-- Workflow/Communication: `caveman` (lite by default per `CLAUDE.md`), `caveman-review`, `cavecrew`, `git-commit`
+- Workflow/Communication: `caveman` (lite by default per `CLAUDE.md`), `caveman-review`, `cavecrew`, `git-commit`, `grill-me` (`grilling`)
 
 ---
 

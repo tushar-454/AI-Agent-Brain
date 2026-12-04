@@ -102,6 +102,7 @@ Cursor discovers skills automatically. Load `SKILL.md` when the task matches:
 | Commit or draft a commit message | `git-commit` |
 | PR/diff review | `caveman-review` |
 | Delegate to subagents | `cavecrew` |
+| Grill or stress-test a plan | `grill-me` |
 
 ---
 

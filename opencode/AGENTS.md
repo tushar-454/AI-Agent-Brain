@@ -66,4 +66,5 @@ Explain the reason for non-obvious code in comments.
 Use `caveman-review` for terse diff/PR comments and `cavecrew` to decide whether
 bounded delegation helps. Use `git-commit` for commit messages and local
 commits. Direct invocation runs the commit workflow. A message-only request
-produces a draft.
+produces a draft. Use `grill-me` when the user wants to grill or stress-test a
+plan or design; it loads `grilling` for the interview workflow.

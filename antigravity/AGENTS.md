@@ -124,6 +124,7 @@ Skills are **conditionally loaded** — only read the ones relevant to the curre
 | Commit or draft a commit message | `git-commit` | Terse preview and behavior-focused local commit. Message-only requests produce drafts |
 | PR or diff review | `caveman-review` | One line per finding |
 | Task benefits from delegation | `cavecrew` | Delegation guidance for local subagents |
+| Grill or stress-test a plan or design | `grill-me` | Entry skill; loads `grilling` for relentless interview rounds |
 
 Load any technical skills the task needs.
 

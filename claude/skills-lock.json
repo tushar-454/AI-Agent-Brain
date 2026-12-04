@@ -51,6 +51,20 @@
       "source": "tushar-454/AI-Agent-Brain",
       "sourceType": "github"
     },
+    "grill-me": {
+      "commit": "58af1d77d729302e277e034758973e42561a63f8",
+      "computedHash": "ab1acb9fbd9eaee03da254abb8a8de228d1e7a07475fe959da4a5eefa34ea4b9",
+      "skillPath": "skills/productivity/grill-me/SKILL.md",
+      "source": "mattpocock/skills",
+      "sourceType": "github"
+    },
+    "grilling": {
+      "commit": "58af1d77d729302e277e034758973e42561a63f8",
+      "computedHash": "485451958784497cd4c4dbea13cb5bbb579da58fac0d0e45f3bcb310fab68ac7",
+      "skillPath": "skills/productivity/grilling/SKILL.md",
+      "source": "mattpocock/skills",
+      "sourceType": "github"
+    },
     "high-end-visual-design": {
       "commit": "3206dd44fce91412cbfd5b2dbead29fb29a91bb9",
       "computedHash": "d5f1d07d14b1e72454e49c4de69adc65022f4eda0126e1902b84a2e0c3fec47b",
