@@ -33,14 +33,16 @@ All 12 `.md` files in `.claude/rules/` are always active. Start with `00-overvie
 
 ## Skills (`.claude/skills/`)
 
-Skills follow the Agent Skills standard and are loaded when the task domain matches:
-- Auth: `better-auth-best-practices`, `production-auth-architecture`
+Skills follow the Agent Skills standard and are loaded when the task domain matches. Full triggers and the complex-task chain are in **`CLAUDE.md` §3**.
+
+- Auth: `better-auth-best-practices`, `better-auth-security-best-practices`, `production-auth-architecture`
 - Billing: `production-stripe-billing`
 - Architecture: `codebase-design`
 - UI/Design: `frontend-design`, `high-end-visual-design`, `shadcn`
-- Performance: `vercel-react-best-practices`, `web-perf`
+- Performance / a11y: `vercel-react-best-practices`, `web-perf` (MCP audits), `core-web-vitals`, `accessibility`, `a11y-debugging` (MCP debugging)
 - Database: `postgresql-code-review`
 - Workers/Edge: `workers-best-practices`, `wrangler`
+- Planning / execution: `brainstorming` (before creative work), `executing-plans` (inline plan), `find-skills`, `cc-best-practices`, `show-me` (user `@` only)
 - Workflow/Communication: `caveman` (lite by default per `CLAUDE.md`), `caveman-review`, `code-review`, `cavecrew`, `git-commit`, `grill-me` (`grilling`)
 
 ---

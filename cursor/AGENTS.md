@@ -84,26 +84,39 @@ Cursor discovers skills automatically. Load `SKILL.md` when the task matches:
 | Task domain | Skill |
 |---|---|
 | Better Auth setup, OAuth, sessions, plugins | `better-auth-best-practices` |
+| Better Auth hardening: rate limits, CSRF, secrets, sessions/cookies, audit logs | `better-auth-security-best-practices` |
 | Module boundaries, deep interfaces | `codebase-design` |
 | New UI / visual direction | `frontend-design` |
 | Premium / agency-level polish | `high-end-visual-design` |
 | Postgres SQL, schema, RLS | `postgresql-code-review` |
 | shadcn/ui components | `shadcn` |
 | React/Next.js performance | `vercel-react-best-practices` |
-| Core Web Vitals, page speed | `web-perf` |
+| Live perf/a11y audit in browser (Chrome DevTools MCP) | `web-perf` |
+| Fix LCP, INP, CLS in code after audit or report | `core-web-vitals` |
+| WCAG audit, keyboard/screen reader, make accessible | `accessibility` |
+| Debug ARIA, focus, contrast in running page (DevTools MCP) | `a11y-debugging` |
 | Cloudflare Workers code | `workers-best-practices` |
 | Wrangler CLI, deploy Workers/KV/R2/D1 | `wrangler` |
+
+**Perf / a11y:** `web-perf` and `a11y-debugging` = measure/debug in the browser (MCP). `core-web-vitals` and `accessibility` = guided implementation fixes.
 
 **Communication and workflow**
 
 | Trigger | Skill |
 |---|---|
 | Every turn or a change in verbosity | `caveman` |
+| Before new features, behavior changes, or ambiguous scope | `brainstorming` |
+| Approved plan; implement inline in this session | `executing-plans` |
+| Find or install a capability (`npx skills`) | `find-skills` |
+| Context, verification, prompting, session hygiene | `cc-best-practices` |
+| Visual explanation — user invokes `@show-me` (not auto-loaded) | `show-me` |
 | Commit or draft a commit message | `git-commit` |
-| PR/diff review | `caveman-review` |
+| PR/diff review (terse) | `caveman-review` |
 | Review since commit/branch/merge-base (standards + spec) | `code-review` |
 | Delegate to subagents | `cavecrew` |
-| Grill or stress-test a plan | `grill-me` |
+| Grill or stress-test a plan (`grilling` workflow) | `grill-me` |
+
+**Complex tasks:** `brainstorming` → domain skills during work → optional `grill-me` → `executing-plans` or `cavecrew` → checks → `code-review` or `caveman-review`.
 
 ---
 
@@ -111,7 +124,7 @@ Cursor discovers skills automatically. Load `SKILL.md` when the task matches:
 
 | Server | Use when |
 |---|---|
-| `chrome-devtools` | Web perf audits, Core Web Vitals |
+| `chrome-devtools` | Browser audits — use with `web-perf` / `a11y-debugging`; fix with `core-web-vitals` / `accessibility` |
 | `shadcn` | Add/search/fix shadcn components |
 | `better-auth` | Better Auth config and plugins |
 

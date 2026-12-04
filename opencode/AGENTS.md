@@ -59,13 +59,43 @@ Built-in `explore` and `general` have free pins too.
 
 Prefer explicit code and abstractions justified by current use cases. Check the project's instructions and conventions before planning or editing. When an ambiguity remains and changes what should be built, ask one short clarifying question. Flag gaps in project conventions before introducing a new pattern.
 
-Load all applicable technical skills through OpenCode's skill tool before planning or editing. Use both the general design and premium visual-design skills when both apply. Use production auth or billing guidance for system-level changes and the Better Auth API guide for its specific configuration. Load Workers guidance before writing or reviewing Worker code and Wrangler guidance before running Wrangler. Read supporting files as needed. Confirm the relevant skills were applied before handing off.
+Load applicable skills from `.opencode/skills/` through OpenCode's skill tool before planning or editing. Confirm the relevant skills were applied before handing off. Explain the reason for non-obvious code in comments.
 
-Explain the reason for non-obvious code in comments.
+**Before any creative work** (new features, behavior changes, greenfield scope), load **`brainstorming`** first. After the user approves a plan, use **`executing-plans`** for step-by-step implementation in this session, or **`cavecrew`** when bounded subagent delegation is better.
 
-Use `code-review` for a standards-and-spec review of changes since a commit,
-branch, or merge-base. Use `caveman-review` for terse diff/PR comments and `cavecrew` to decide whether
-bounded delegation helps. Use `git-commit` for commit messages and local
-commits. Direct invocation runs the commit workflow. A message-only request
-produces a draft. Use `grill-me` when the user wants to grill or stress-test a
-plan or design; it loads `grilling` for the interview workflow.
+**Technical / domain** (load when the task matches):
+
+| Trigger | Skill |
+| --- | --- |
+| Better Auth setup, OAuth, sessions, plugins | `better-auth-best-practices` |
+| Better Auth hardening: rate limits, CSRF, secrets, cookies/sessions, audit logs | `better-auth-security-best-practices` |
+| Module boundaries, deep interfaces | `codebase-design` |
+| New UI / visual direction | `frontend-design` |
+| Premium / agency-level polish | `high-end-visual-design` |
+| Postgres SQL, schema, RLS | `postgresql-code-review` |
+| shadcn/ui | `shadcn` |
+| React/Next.js performance | `vercel-react-best-practices` |
+| Live perf/a11y audit in browser (DevTools when configured) | `web-perf` |
+| Fix LCP, INP, CLS in code | `core-web-vitals` |
+| WCAG audit, keyboard/screen reader, make accessible | `accessibility` |
+| Debug ARIA, focus, contrast on a running page | `a11y-debugging` |
+| Cloudflare Workers code | `workers-best-practices` |
+| Wrangler CLI, deploy Workers/KV/R2/D1 | `wrangler` |
+
+**Perf / a11y:** `web-perf` and `a11y-debugging` measure and debug in the browser; `core-web-vitals` and `accessibility` guide implementation fixes.
+
+**Communication / workflow:**
+
+| Trigger | Skill |
+| --- | --- |
+| Every turn or verbosity change | `caveman` |
+| Find or install a capability (`npx skills`) | `find-skills` |
+| Context, verification, prompting, session hygiene | `cc-best-practices` |
+| Visual explanation — user invokes `@show-me` (not auto-loaded) | `show-me` |
+| Commit or draft commit message | `git-commit` |
+| Terse PR/diff review | `caveman-review` |
+| Standards + spec review since commit/branch/merge-base | `code-review` |
+| Grill or stress-test a plan (`grilling` workflow) | `grill-me` |
+| Delegation guidance | `cavecrew` |
+
+**Complex tasks — default chain:** `brainstorming` → domain skills during work → optional `grill-me` → `executing-plans` or `cavecrew` → required checks → `code-review` or `caveman-review`.

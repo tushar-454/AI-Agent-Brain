@@ -108,6 +108,7 @@ Skills follow the Agent Skills standard and are **conditionally loaded** — onl
 | Trigger / Task Looks Like... | Skill to Load | What It Actually Does |
 | --- | --- | --- |
 | Setting up or editing auth: email/password, OAuth, sessions, plugins, DB adapters | `better-auth-best-practices` | Configure Better Auth server + client, sessions, plugin config |
+| Hardening Better Auth: rate limits, secrets, CSRF, trusted origins, session/cookie security, audit logging | `better-auth-security-best-practices` | Security controls and operational hardening for an existing Better Auth deployment |
 | Greenfield auth, migration, or auditing full auth architecture (Better Auth + Drizzle) | `production-auth-architecture` | End-to-end production auth integration, request context, and security verification |
 | Adding Stripe Checkout, subscriptions, webhooks, billing portals, recurring entitlements | `production-stripe-billing` | Production-grade Stripe integration, webhook idempotency, Postgres concurrency patterns |
 | Deciding module boundaries, interfaces, what to expose vs hide, refactoring for maintainability | `codebase-design` | Deep-module design principles — small interfaces hiding complex logic |
@@ -116,20 +117,41 @@ Skills follow the Agent Skills standard and are **conditionally loaded** — onl
 | Writing/reviewing raw SQL, schema design, JSONB indexing, arrays, RLS, Postgres tuning | `postgresql-code-review` | Postgres anti-pattern review, indexing, RLS security |
 | Adding, composing, styling, or fixing a shadcn/ui component | `shadcn` | shadcn/ui CLI workflows and component composition |
 | Optimizing React/Next.js rendering, data fetching, re-renders, bundle size | `vercel-react-best-practices` | Vercel's 70-rule performance and pattern guide for React + Next.js |
-| Diagnosing slow pages, Core Web Vitals (LCP/INP/CLS), render-blocking assets, caching | `web-perf` | Web performance and accessibility audit guide |
+| Live performance or a11y audit in the browser via Chrome DevTools MCP | `web-perf` | MCP-driven audits: Core Web Vitals signals, render-blocking assets, caching, accessibility gaps |
+| Fixing LCP, INP, or CLS with field/lab evidence after an audit or user report | `core-web-vitals` | Implementation playbook for Core Web Vitals optimization (web-quality-skills) |
+| WCAG 2.2 audit, keyboard/screen-reader support, "make accessible", compliance work in code | `accessibility` | WCAG-oriented accessibility review and fixes in the codebase |
+| Debugging semantics, ARIA, focus, contrast, or keyboard issues in a running page (DevTools MCP) | `a11y-debugging` | Browser-based a11y debugging workflow paired with `chrome-devtools` MCP |
 | Writing/debugging Cloudflare Workers code (promises, global state, streaming, bindings) | `workers-best-practices` | Cloudflare Workers anti-pattern review |
 | Wrangler CLI config, `wrangler.toml`, deploying Workers/KV/R2/D1/Hyperdrive/Queues | `wrangler` | Cloudflare Workers CLI and deployment reference |
+
+**Perf / a11y disambiguation:** use `web-perf` and `a11y-debugging` for **measurement and debugging in the browser** (MCP); use `core-web-vitals` and `accessibility` for **guided fixes and WCAG-oriented implementation** in code.
 
 ### 3.2 Communication & Workflow Skills
 
 | Trigger | Skill | What It Does |
 | --- | --- | --- |
 | Every turn or a change in verbosity | `caveman` | Concise responses, lite by default |
+| Before creative work: new features, behavior changes, greenfield planning, or ambiguous scope | `brainstorming` | Clarify intent and requirements before building — load **before** implementation |
+| User-approved plan; implement step-by-step in this session (not delegating to subagents) | `executing-plans` | Inline plan execution with task tracking in the current session |
+| "How do I…", "find a skill for…", or extending agent capabilities | `find-skills` | Discover and install skills from the open ecosystem (`npx skills`) |
+| Prompting, context, verification, explore-plan-implement, session hygiene | `cc-best-practices` | Agent harness best practices (Claude Code–oriented, applies to any long agent session) |
+| User asks for a visual explanation (diagrams, HTML sketch); they invoke `@show-me` | `show-me` | Visual teaching artifacts — **not auto-invoked** (`disable-model-invocation`); suggest or use when explicitly requested |
 | Commit or draft a commit message | `git-commit` | Terse preview and behavior-focused local commit. Message-only requests produce drafts |
 | Doing a PR/diff review pass | `caveman-review` | One line per finding: location, problem, fix |
 | Reviewing changes since a commit, branch, tag, or merge-base | `code-review` | Parallel Standards + Spec review of the diff |
 | Delegating large tasks to subagents | `cavecrew` | Optional delegation recipes and compact handoffs |
 | Grill or stress-test a plan or design | `grill-me` | Entry skill; loads `grilling` for relentless interview rounds |
+
+### 3.3 Complex tasks — default skill chain
+
+For non-trivial work, follow this order unless the user narrows scope:
+
+1. **`brainstorming`** when the goal, behavior, or design is new or still fuzzy.
+2. Domain skills **during** planning and implementation (auth, UI, perf, DB, Workers) — do not defer them to the end only.
+3. Optional **`grill-me`** (loads `grilling`) to stress-test the plan before coding.
+4. **`executing-plans`** for an approved plan you implement inline; **`cavecrew`** when parallel subagents are a better fit; small fixes use rules + domain skills only.
+5. Run required checks (`verifier` / project scripts) before handoff.
+6. **`code-review`** for standards + spec vs baseline commit/branch; **`caveman-review`** for terse PR-style comments.
 
 ---
 
@@ -139,7 +161,7 @@ When an external tool is required, leverage the connected MCP servers:
 
 | MCP Server | Trigger / Use When |
 | --- | --- |
-| `chrome-devtools` | Running performance audits, checking Core Web Vitals, diagnosing render bottlenecks |
+| `chrome-devtools` | Performance and a11y audits in the browser — pair with `web-perf`, `a11y-debugging`; use `core-web-vitals` / `accessibility` for follow-up fixes |
 | `shadcn` | Searching, adding, or validating shadcn/ui components and registries |
 | `better-auth` | Querying Better Auth schemas, plugin options, and authentication configurations |
 

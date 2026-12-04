@@ -106,26 +106,46 @@ Skills are **conditionally loaded** — only read the ones relevant to the curre
 | Trigger / task looks like...                                                                                    | Skill to load                 | What it actually does                                                              |
 | --------------------------------------------------------------------------------------------------------------- | ----------------------------- | ---------------------------------------------------------------------------------- |
 | Setting up or editing auth: email/password, OAuth, sessions, plugins, DB adapters, auth env vars                | `better-auth-best-practices`  | Configure Better Auth server + client, sessions, plugin config                     |
+| Hardening Better Auth: rate limits, secrets, CSRF, trusted origins, cookie/session security, audit logging     | `better-auth-security-best-practices` | Security controls for an existing Better Auth deployment                     |
 | Deciding module boundaries, interfaces, what to expose vs hide, refactoring for maintainability/testability     | `codebase-design`             | Deep-module design principles — small interfaces hiding complex logic              |
 | Any new UI, layout, or visual direction decision — general case                                                 | `frontend-design`             | Distinctive visual design guidance, avoids templated/generic UI defaults           |
 | A polished/premium surface: landing page, marketing page, hero section, anything that needs to look "expensive" | `high-end-visual-design`      | Exact fonts, layouts, micro-interactions, shadows, animation — agency-level polish |
 | Writing/reviewing raw SQL, schema design, JSONB indexing, arrays, RLS, Postgres-specific function tuning        | `postgresql-code-review`      | Postgres anti-pattern review, indexing, RLS                                        |
 | Adding, composing, styling, or fixing a shadcn/ui component                                                     | `shadcn`                      | shadcn/ui CLI workflows and component composition                                  |
 | Optimizing React/Next.js rendering, data fetching, re-renders, bundle size, edge patterns                       | `vercel-react-best-practices` | Vercel's 70-rule performance/pattern guide for React + Next.js                     |
-| Diagnosing slow pages, Core Web Vitals (LCP/INP/CLS), render-blocking assets, caching, layout shift             | `web-perf`                    | Web performance + accessibility audit guide                                        |
+| Live performance or a11y audit in the browser (Chrome DevTools MCP when available)                              | `web-perf`                    | MCP-driven audits: CWV signals, render-blocking assets, caching, a11y gaps         |
+| Fixing LCP, INP, or CLS with field/lab evidence                                                                 | `core-web-vitals`             | Core Web Vitals optimization playbook (implementation)                             |
+| WCAG 2.2 audit, keyboard/screen reader support, make accessible in code                                         | `accessibility`               | WCAG-oriented accessibility review and fixes                                       |
+| Debugging semantics, ARIA, focus, contrast on a running page                                                    | `a11y-debugging`              | Browser a11y debugging workflow (pair with DevTools MCP when configured)           |
 | Writing/debugging Cloudflare Workers code (promises, global state, streaming, bindings)                         | `workers-best-practices`      | Cloudflare Workers anti-pattern review                                             |
 | Wrangler CLI config, `wrangler.toml`, deploying Workers/KV/R2/D1/Vectorize/Hyperdrive/Queues/Secrets            | `wrangler`                    | Cloudflare Workers CLI reference                                                   |
+
+**Perf / a11y disambiguation:** `web-perf` / `a11y-debugging` for measurement and debugging in the browser; `core-web-vitals` / `accessibility` for guided fixes in code.
 
 ### 3.2 Communication / workflow-mode skills
 
 | Trigger | Skill | What it does |
 | --- | --- | --- |
 | Every turn or a change in verbosity | `caveman` | Concise responses, lite by default |
+| Before creative work: new features, behavior changes, greenfield planning | `brainstorming` | Clarify intent before building — load before implementation |
+| User-approved plan; implement step-by-step in this session | `executing-plans` | Inline plan execution in the current session |
+| "How do I…", find a skill, extend agent capabilities | `find-skills` | Discover and install skills (`npx skills`) |
+| Prompting, context, verification, explore-plan-implement | `cc-best-practices` | Agent harness best practices for long sessions |
+| User invokes `@show-me` or asks for a visual explanation | `show-me` | Diagrams/HTML artifacts — not auto-invoked; suggest when helpful |
 | Commit or draft a commit message | `git-commit` | Terse preview and behavior-focused local commit. Message-only requests produce drafts |
 | PR or diff review | `caveman-review` | One line per finding |
 | Standards and spec review since a commit, branch, or merge-base | `code-review` | Parallel Standards + Spec sub-agent review of the diff |
 | Task benefits from delegation | `cavecrew` | Delegation guidance for local subagents |
 | Grill or stress-test a plan or design | `grill-me` | Entry skill; loads `grilling` for relentless interview rounds |
+
+### 3.3 Complex tasks — default skill chain
+
+1. **`brainstorming`** when scope or behavior is new or fuzzy.
+2. Domain skills **during** planning and implementation (auth, UI, perf, DB, Workers).
+3. Optional **`grill-me`** before coding.
+4. **`executing-plans`** for inline implementation; **`cavecrew`** for subagent delegation.
+5. Required checks before handoff.
+6. **`code-review`** or **`caveman-review`** before merge-quality sign-off.
 
 Load any technical skills the task needs.
 
