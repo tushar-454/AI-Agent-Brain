@@ -7,6 +7,13 @@
       "source": "ChromeDevTools/chrome-devtools-mcp",
       "sourceType": "github"
     },
+    "accessibility": {
+      "commit": "afa8da942115f2961fdbfa80807ea0b232ff6c00",
+      "computedHash": "c668809f5df57feb87cc06f1bc37fb340d1d92e26bacb6edbeab9258d22e76a5",
+      "skillPath": "skills/accessibility/SKILL.md",
+      "source": "addyosmani/web-quality-skills",
+      "sourceType": "github"
+    },
     "better-auth-best-practices": {
       "computedHash": "bb7bb27183fc02da42fa74a05727e038ab89d0fdbdbafa40dbba3a41e727ecb4",
       "skillPath": "better-auth/best-practices/SKILL.md",
