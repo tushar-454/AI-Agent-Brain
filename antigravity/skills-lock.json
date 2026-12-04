@@ -24,6 +24,13 @@
       "source": "juliusbrussee/caveman",
       "sourceType": "github"
     },
+    "code-review": {
+      "commit": "58af1d77d729302e277e034758973e42561a63f8",
+      "computedHash": "0754aabfc90c431bd4c6136283c4f950deaec881673747d2e4ea01c5d6081e39",
+      "skillPath": "skills/engineering/code-review/SKILL.md",
+      "source": "mattpocock/skills",
+      "sourceType": "github"
+    },
     "codebase-design": {
       "computedHash": "814a4254c2e1f335620640ae2b658f59aa40afa3d136f0d67cfdc24a7d1c3b67",
       "skillPath": "skills/engineering/codebase-design/SKILL.md",

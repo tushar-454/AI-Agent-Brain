@@ -101,6 +101,7 @@ Cursor discovers skills automatically. Load `SKILL.md` when the task matches:
 | Every turn or a change in verbosity | `caveman` |
 | Commit or draft a commit message | `git-commit` |
 | PR/diff review | `caveman-review` |
+| Review since commit/branch/merge-base (standards + spec) | `code-review` |
 | Delegate to subagents | `cavecrew` |
 | Grill or stress-test a plan | `grill-me` |
 

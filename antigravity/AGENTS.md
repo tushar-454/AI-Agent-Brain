@@ -123,6 +123,7 @@ Skills are **conditionally loaded** — only read the ones relevant to the curre
 | Every turn or a change in verbosity | `caveman` | Concise responses, lite by default |
 | Commit or draft a commit message | `git-commit` | Terse preview and behavior-focused local commit. Message-only requests produce drafts |
 | PR or diff review | `caveman-review` | One line per finding |
+| Standards and spec review since a commit, branch, or merge-base | `code-review` | Parallel Standards + Spec sub-agent review of the diff |
 | Task benefits from delegation | `cavecrew` | Delegation guidance for local subagents |
 | Grill or stress-test a plan or design | `grill-me` | Entry skill; loads `grilling` for relentless interview rounds |
 
