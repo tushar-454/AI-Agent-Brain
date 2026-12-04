@@ -24,6 +24,13 @@
       "source": "juliusbrussee/caveman",
       "sourceType": "github"
     },
+    "cc-best-practices": {
+      "commit": "d2064d5f05204a465b3fbae34f5368c8b39b0b11",
+      "computedHash": "edb66e694f036dfaafd97cbe570afba18b406fe80384afd12204d3c1d9c97a3c",
+      "skillPath": ".agents/skills/cc-best-practices/SKILL.md",
+      "source": "dboeckli/ai-agent-skills",
+      "sourceType": "github"
+    },
     "code-review": {
       "commit": "58af1d77d729302e277e034758973e42561a63f8",
       "computedHash": "0754aabfc90c431bd4c6136283c4f950deaec881673747d2e4ea01c5d6081e39",
